@@ -24,3 +24,8 @@ npm run dev
 | `npm run lint`     | Run ESLint                                              |
 | `npm run format`   | Format all files                                        |
 | `npm run check`    | Format check, lint, unit tests, build and browser tests |
+
+## Adding a tool
+
+Create `src/tools/<tool-id>/` with its logic, tests and page, then add it to `src/tools/registry.ts`.
+The sidebar, search and routes are built from that list.

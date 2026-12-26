@@ -104,7 +104,7 @@ Adding a tool = one new folder + one line in `registry.ts`. The sidebar, search 
 Finish, test and commit each step before starting the next.
 
 - [x] 1. Project setup, lint, tests, git
-- [ ] 2. Layout, sidebar, routes, registry, Ctrl+K tool search
+- [x] 2. Layout, sidebar, routes, registry, Ctrl+K tool search
 - [ ] 3. Shared editor and buttons, then JSON formatter (this sets the pattern)
 - [ ] 4. Text compare
 - [ ] 5. JSON compare
