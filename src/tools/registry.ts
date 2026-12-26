@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import { lazy, type ComponentType } from 'react'
 import { NotBuilt } from '../app/NotBuilt'
 
 export type Tool = {
@@ -22,7 +22,7 @@ export const tools: Tool[] = [
     category: 'JSON',
     keywords: ['format json', 'pretty print', 'beautify', 'minify', 'validate', 'sort keys'],
     searchAliases: ['JSON minify'],
-    page: NotBuilt,
+    page: lazy(() => import('./json-formatter/Page')),
   },
   {
     id: 'json-viewer',

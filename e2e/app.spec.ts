@@ -90,3 +90,13 @@ test('nothing is requested from another origin', async ({ page, baseURL }) => {
     [],
   )
 })
+
+test('the editor is loaded only by tools that use it', async ({ page }) => {
+  const scripts: string[] = []
+  page.on('request', (request) => scripts.push(request.url()))
+  await page.goto('/uuid', { waitUntil: 'networkidle' })
+  expect(scripts.filter((url) => url.includes('/assets/Page-'))).toEqual([])
+  await page.getByRole('link', { name: 'JSON formatter' }).click()
+  await expect(page.locator('.monaco-editor').first()).toBeVisible()
+  expect(scripts.filter((url) => url.includes('/assets/Page-'))).not.toEqual([])
+})

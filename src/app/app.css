@@ -119,3 +119,67 @@ main h1 {
     border-bottom: 1px solid GrayText;
   }
 }
+
+.toolbar,
+.pane-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.toolbar {
+  margin-bottom: 12px;
+}
+
+.toolbar :is(button, select),
+.pane-header button {
+  font: inherit;
+}
+
+.pane-header {
+  min-height: 36px;
+  margin-bottom: 4px;
+}
+
+.pane-header h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.editor {
+  height: calc(100vh - 220px);
+  min-height: 240px;
+  border: 1px solid GrayText;
+}
+
+.message {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 4px solid;
+  overflow-wrap: anywhere;
+}
+
+.message.error {
+  border-color: light-dark(#b00020, #ff8a80);
+}
+
+.message.warning {
+  border-color: light-dark(#8a5a00, #ffca66);
+}
+
+@media (max-width: 1000px) {
+  .panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editor {
+    height: 40vh;
+  }
+}

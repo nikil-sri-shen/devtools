@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { tools } from '../tools/registry'
 import { ErrorPage } from './ErrorPage'
@@ -25,7 +26,9 @@ export const routes: RouteObject[] = [
             element: (
               <>
                 <h1>{name}</h1>
-                <Page />
+                <Suspense fallback={<p>Loading...</p>}>
+                  <Page />
+                </Suspense>
               </>
             ),
           })),

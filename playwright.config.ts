@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig } from '@playwright/test'
 
 const url = 'http://localhost:4173'
 
@@ -9,7 +9,8 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: url },
-  projects: [{ name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' } }],
+  // No device preset: it reports Windows, which changes the editor's shortcuts on a Mac.
+  projects: [{ name: 'chrome', use: { channel: 'chrome' } }],
   webServer: {
     command: 'npm run preview -- --port 4173 --strictPort',
     url,

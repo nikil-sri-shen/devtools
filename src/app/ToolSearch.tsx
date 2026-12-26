@@ -17,10 +17,12 @@ export function ToolSearch() {
       const modifier = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey
       if (!modifier || event.key.toLowerCase() !== 'k') return
       event.preventDefault()
+      event.stopPropagation()
       dialog.current?.showModal()
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    // Capture: a focused editor would otherwise use the shortcut itself.
+    window.addEventListener('keydown', onKeyDown, { capture: true })
+    return () => window.removeEventListener('keydown', onKeyDown, { capture: true })
   }, [])
 
   useEffect(() => {
