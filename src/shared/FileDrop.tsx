@@ -1,17 +1,15 @@
 import { useState, type DragEvent, type ReactNode } from 'react'
-import { openTextFile } from './files'
 
 type Props = {
   label: string
-  onOpen: (text: string) => void
-  onError: (message: string) => void
+  onFile: (file: File, half: 'left' | 'right') => void
   children: ReactNode
 }
 
 const hasFile = (event: DragEvent) => event.dataTransfer.types.includes('Files')
 
-/** A panel that opens a text file dropped anywhere on it. */
-export function FileDrop({ label, onOpen, onError, children }: Props) {
+/** A panel that takes a file dropped anywhere on it. */
+export function FileDrop({ label, onFile, children }: Props) {
   const [over, setOver] = useState(false)
   return (
     <section
@@ -33,7 +31,8 @@ export function FileDrop({ label, onOpen, onError, children }: Props) {
         event.preventDefault()
         event.stopPropagation()
         const file = event.dataTransfer.files[0]
-        if (file) void openTextFile(file, onOpen, onError)
+        const box = event.currentTarget.getBoundingClientRect()
+        if (file) onFile(file, event.clientX < box.left + box.width / 2 ? 'left' : 'right')
       }}
     >
       {children}

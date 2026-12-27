@@ -3,14 +3,14 @@ import { CopyButton } from '../../shared/CopyButton'
 import { Editor, type EditorHandle } from '../../shared/Editor'
 import { ErrorMessage } from '../../shared/ErrorMessage'
 import { FileDrop } from '../../shared/FileDrop'
-import { Icon } from '../../shared/Icon'
-import { downloadText } from '../../shared/files'
+import { openTextFile } from '../../shared/files'
+import { ActionButton, DownloadButton } from '../../shared/ActionButton'
+import { JsonStatusBar } from '../../shared/JsonStatusBar'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { indents, readPreferences, savePreferences, type Indent } from '../../shared/preferences'
 import { useToolState } from '../../shared/toolState'
 import { createJsonCheck, fixFirst, useJsonError } from '../../shared/useJsonError'
 import { formatJson, type FormatOptions, type FormatResult } from './logic'
-import { StatusBar } from './StatusBar'
 
 /** `text` is what the editor had after the run. The result is about that text only. */
 type Run = { text: string; result: FormatResult }
@@ -58,7 +58,7 @@ export default function JsonFormatterPage() {
         </ErrorMessage>
       )}
 
-      <FileDrop label="JSON" onOpen={replaceText} onError={setFileError}>
+      <FileDrop label="JSON" onFile={(file) => void openTextFile(file, replaceText, setFileError)}>
         <div className="panel-bar">
           <button
             type="button"
@@ -110,29 +110,14 @@ export default function JsonFormatterPage() {
               onOpen={replaceText}
               onError={setFileError}
             />
-            <button type="button" className="quiet" onClick={() => replaceText(SAMPLE)}>
-              <Icon name="file" />
+            <ActionButton icon="file" onClick={() => replaceText(SAMPLE)}>
               Sample
-            </button>
-            <button
-              type="button"
-              className="quiet"
-              disabled={!text}
-              onClick={() => downloadText('formatted.json', text, 'application/json')}
-            >
-              <Icon name="download" />
-              Download
-            </button>
+            </ActionButton>
+            <DownloadButton name="formatted.json" text={text} type="application/json" />
             <CopyButton className="quiet" text={text} />
-            <button
-              type="button"
-              className="quiet"
-              disabled={!text}
-              onClick={() => replaceText('')}
-            >
-              <Icon name="clear" />
+            <ActionButton icon="clear" disabled={!text} onClick={() => replaceText('')}>
               Clear
-            </button>
+            </ActionButton>
           </div>
         </div>
         <Editor
@@ -144,7 +129,7 @@ export default function JsonFormatterPage() {
           onChange={setText}
           marker={error}
         />
-        <StatusBar
+        <JsonStatusBar
           text={text}
           error={error ?? typingError}
           onGoToError={({ line, column }) => editor.current?.goTo(line, column)}

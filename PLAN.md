@@ -134,8 +134,8 @@ Colours: [light](https://colorhunt.co/palette/9fa1ffb5baffaee2ffd9f9df) and [dar
 - [x] 2. Sidebar that collapses to icons, and a home page at `/` with search and recently used tools
 - [x] 3. JSON formatter: one panel that fills the window, status bar, dropping a file
 - [x] 4. Review the look
-- [ ] 5. The same layout for the other tools. JSON compare: inputs shrink after comparing. JSON viewer: one toolbar row, coloured values. JWT decoder: coloured token parts, badges
-- [ ] 6. Final checks: phone, keyboard, contrast, large files
+- [x] 5. The same layout for the other tools. JSON compare: inputs shrink after comparing. JSON viewer: one toolbar row, coloured values. JWT decoder: coloured token parts, badges
+- [x] 6. Final checks: phone, keyboard, contrast, large files
 
 ## Note for later hosting
 

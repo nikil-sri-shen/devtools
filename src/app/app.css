@@ -636,46 +636,183 @@ main:has(> .fill) {
   }
 }
 
-.toolbar,
-.pane-header {
+.toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 12px;
   align-items: center;
-}
-
-.toolbar {
   margin-bottom: 12px;
 }
 
-.pane-header {
-  min-height: 36px;
-  margin-bottom: 4px;
+:is(.panel-bar, .toolbar) .quiet {
+  white-space: nowrap;
 }
 
-.pane-header h2 {
+.panel h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.9375rem;
+}
+
+.panel-body {
+  padding: 12px;
+}
+
+.panel-note {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--muted);
+}
+
+.note {
+  color: var(--muted);
+}
+
+/* Panels as high as their content, on a page that scrolls. */
+.stack {
+  display: grid;
+  gap: 12px;
 }
 
 .panes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
+}
+
+.split {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, calc(var(--split) - 6px)) 12px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.split-line {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.split-line::after {
+  position: absolute;
+  top: calc(50% - 16px);
+  left: 4px;
+  width: 4px;
+  height: 32px;
+  border-radius: 2px;
+  background: var(--border);
+  content: '';
+}
+
+.split-line:is(:hover, :active)::after {
+  background: var(--control-border);
 }
 
 .compare-headers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+}
+
+.compare-headers > :first-child {
+  border-right: 1px solid var(--border);
 }
 
 .editor {
-  height: calc(100vh - 220px);
-  min-height: 240px;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+}
+
+/* The differences get most of the height once there are any. */
+.compared .split {
+  flex: 0 0 clamp(170px, 28%, 300px);
+  margin-bottom: 12px;
+}
+
+.parameters {
+  flex: 0 1 auto;
+  max-height: 40%;
+  margin-top: 12px;
+}
+
+.panel .table-scroll {
+  padding: 4px 12px;
+  overflow: auto;
+}
+
+.panel > textarea,
+.panel > .marked {
+  flex: 1;
+  min-height: 0;
+}
+
+.panel > textarea,
+.panel > .marked > textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 0 0 var(--radius) var(--radius);
+  font: 0.85rem/1.5 var(--mono);
+  resize: none;
+}
+
+.panel > .marked > textarea[rows] {
+  height: auto;
+}
+
+/* The panel cuts off an outline around its content. */
+.panel :is(textarea, .tree):focus-visible {
+  outline-offset: -2px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 99px;
+  background: var(--badge);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.badge.good {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.badge.bad {
+  background: light-dark(#ffe1e4, #4d1a22);
+  color: var(--bad);
+}
+
+.signature {
+  margin: 0;
+}
+
+/* The same colours mark the parts of the token and the titles of what they contain. */
+.part-header {
+  --part: light-dark(#9fa1ff, #b48cff);
+}
+
+.part-payload {
+  --part: light-dark(#4fb8ec, #eee3b0);
+}
+
+.part-signature {
+  --part: light-dark(#56c46e, #e06cc9);
+}
+
+.marked-copy [class^='part-'] {
+  background: color-mix(in srgb, var(--part) 28%, transparent);
+}
+
+.part-title::before {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 3px;
+  background: var(--part);
+  content: '';
 }
 
 /* Replaces Monaco's "Show more" link, which keepLongLinesCut() turns off. */
@@ -696,19 +833,6 @@ main:has(> .fill) {
   font-style: italic;
 }
 
-.json-compare .editor {
-  height: 50vh;
-}
-
-.json-compare .panes {
-  margin-bottom: 12px;
-}
-
-.json-compare .panes .editor {
-  height: 25vh;
-  min-height: 160px;
-}
-
 .message {
   margin: 0 0 12px;
   padding: 8px 12px;
@@ -724,14 +848,6 @@ main:has(> .fill) {
 
 .message.warning {
   border-color: var(--warning);
-}
-
-.message.signature-valid {
-  border-color: var(--good);
-}
-
-.message.signature-invalid {
-  border-color: var(--bad);
 }
 
 .invalid {
@@ -774,12 +890,14 @@ main:has(> .fill) {
 
 .field {
   display: block;
-  margin-bottom: 12px;
 }
 
-.field :is(input, textarea),
-.panes textarea,
-textarea.output {
+.field label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.field :is(input, textarea) {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -787,19 +905,12 @@ textarea.output {
   font: 0.85rem/1.5 var(--mono);
 }
 
-.jwt-decoder h2 {
-  font-size: 1rem;
-}
-
-.jwt-decoder pre {
-  border-radius: 6px;
-  background: var(--surface);
-  font: 0.85rem/1.5 var(--mono);
+.panel pre {
   max-height: 50vh;
   margin: 0;
-  padding: 8px;
+  padding: 10px 12px;
   overflow: auto;
-  border: 1px solid var(--border);
+  font: 0.85rem/1.5 var(--mono);
 }
 
 .exact-text {
@@ -845,28 +956,52 @@ textarea.output {
 }
 
 .tree-key {
-  font-weight: bold;
+  color: light-dark(#4a3fb5, #eee3b0);
+}
+
+.json-string {
+  color: light-dark(#17683a, #f3a6df);
+}
+
+.json-number {
+  color: light-dark(#0b6390, #a9d8ff);
+}
+
+.json-word {
+  color: light-dark(#a3357f, #ffb48a);
+}
+
+.json-size {
+  color: var(--muted);
+}
+
+/* The colours are hard to read on the selected row. */
+.tree-row[aria-selected='true'] span {
+  color: inherit;
+}
+
+.tree-status {
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+}
+
+.tree-search input {
+  width: 200px;
 }
 
 .tree-search {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
   align-items: center;
 }
 
 /* Always one line, so the tree does not move between the clicks of a double click. */
 .tree-path {
-  display: block;
-  margin-bottom: 4px;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.table-scroll {
-  margin-bottom: 12px;
-  overflow-x: auto;
 }
 
 table {
@@ -883,7 +1018,39 @@ table {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .editor {
-    height: 40vh;
+  /* Stacked panels need more height than the window has, so the page scrolls. */
+  main:has(> .multi) {
+    height: auto;
+  }
+
+  .multi .split,
+  .compared .split {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .split-line {
+    display: none;
+  }
+
+  .multi .panel:not(.parameters) {
+    flex: none;
+    height: max(40dvh, 260px);
+  }
+
+  .multi > .panel:not(.parameters) {
+    height: 70dvh;
+  }
+
+  .parameters {
+    max-height: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .compare-headers {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

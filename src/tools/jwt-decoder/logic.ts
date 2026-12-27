@@ -1,6 +1,6 @@
 import { compactVerify, errors, importJWK, importSPKI, importX509, type JWK } from 'jose'
 import { parseJson, printJson } from '../../shared/json'
-import type { TextError } from '../../shared/MarkedTextarea'
+import type { TextError, TextPart } from '../../shared/MarkedTextarea'
 
 export type DecodedJwt = {
   ok: true
@@ -49,7 +49,7 @@ export function decodeJwt(input: string): DecodeResult {
   const header = readPart('header', parts[0] ?? '')
   const firstDot = input.indexOf('.')
   if (!header.ok) {
-    const start = /^\s*(?:bearer\s+)?/i.exec(input)?.[0].length
+    const start = headerStart(input)
     return { ...header, start, end: firstDot }
   }
   const payload = readPart('payload', parts[1] ?? '')
@@ -73,6 +73,22 @@ export function decodeJwt(input: string): DecodeResult {
         return { name, value, seconds: usable ? value : undefined }
       }),
   }
+}
+
+/** Where the header starts in text that can have a Bearer prefix. */
+function headerStart(input: string): number {
+  return /^\s*(?:bearer\s+)?/i.exec(input)?.[0].length ?? 0
+}
+
+/** The places of the three parts, for a token that can be decoded. */
+export function tokenParts(input: string): TextPart[] {
+  const first = input.indexOf('.')
+  const second = input.indexOf('.', first + 1)
+  return [
+    { start: headerStart(input), end: first, className: 'part-header' },
+    { start: first + 1, end: second, className: 'part-payload' },
+    { start: second + 1, end: input.trimEnd().length, className: 'part-signature' },
+  ]
 }
 
 type Part =

@@ -27,7 +27,7 @@ test.beforeEach(async ({ page }) => {
 test('search, then copy the path and the value', async ({ page }) => {
   await expect(tree(page)).toHaveCount(0)
   await expect(errorMessage(page)).toHaveCount(0)
-  await button(page, 'Load sample').click()
+  await button(page, 'Sample').click()
   await expect(rows(page).first()).toContainText('{ 2 keys }')
   await button(page, 'Collapse all').click()
   await expect(rows(page)).toHaveCount(3)

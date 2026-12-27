@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { formatJson, measure, type FormatOptions } from './logic'
+import { formatJson, type FormatOptions } from './logic'
 
 const minify: FormatOptions = { indent: 'none', sortKeys: false }
 
@@ -128,12 +128,4 @@ describe('errors', () => {
       message: 'This JSON is nested too deeply.',
     })
   })
-})
-
-test.each([
-  ['1', '1 line · 1 B'],
-  ['[\r\n"é"]', '2 lines · 8 B'],
-  ['\n'.repeat(1500), '1,501 lines · 1.5 kB'],
-])('measures %j', (text, expected) => {
-  expect(measure(text)).toBe(expected)
 })

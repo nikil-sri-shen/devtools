@@ -1,3 +1,4 @@
+import { ActionButton } from '../../shared/ActionButton'
 import { CopyButton } from '../../shared/CopyButton'
 import { useToolState } from '../../shared/toolState'
 import { formatTime, parseTimestamp, units, type Unit } from './logic'
@@ -17,63 +18,74 @@ export default function TimestampPage() {
   const error = result?.ok === false ? result.message : undefined
 
   return (
-    <>
-      <div className="toolbar">
-        <button
-          type="button"
-          onClick={() => {
-            setInput(String(Date.now()))
-            // Otherwise the milliseconds could be read as seconds.
-            setUnit('auto')
-          }}
-        >
-          Now
-        </button>
-        <label>
-          Unit of numbers{' '}
-          <select
-            value={unit}
-            onChange={(event) =>
-              setUnit(units.find((value) => value === event.target.value) ?? 'auto')
-            }
+    <div className="stack">
+      <section aria-label="Time" className="panel">
+        <div className="panel-bar">
+          <button
+            type="button"
+            className="primary"
+            onClick={() => {
+              setInput(String(Date.now()))
+              // Otherwise the milliseconds could be read as seconds.
+              setUnit('auto')
+            }}
           >
-            {units.map((value) => (
-              <option key={value} value={value}>
-                {unitLabels[value]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" onClick={() => setInput(SAMPLE)}>
-          Load sample
-        </button>
-        <button type="button" onClick={() => setInput('')}>
-          Clear
-        </button>
-      </div>
-
-      <div className="field">
-        <label htmlFor="timestamp-input">Unix time or ISO 8601 date</label>
-        <input
-          id="timestamp-input"
-          type="text"
-          className={error && 'invalid'}
-          aria-invalid={error !== undefined}
-          title={error}
-          autoComplete="off"
-          spellCheck={false}
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-        />
-      </div>
+            Now
+          </button>
+          <label>
+            Unit of numbers{' '}
+            <select
+              value={unit}
+              onChange={(event) =>
+                setUnit(units.find((value) => value === event.target.value) ?? 'auto')
+              }
+            >
+              {units.map((value) => (
+                <option key={value} value={value}>
+                  {unitLabels[value]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="file-actions">
+            <ActionButton icon="file" onClick={() => setInput(SAMPLE)}>
+              Sample
+            </ActionButton>
+            <ActionButton icon="clear" disabled={!input} onClick={() => setInput('')}>
+              Clear
+            </ActionButton>
+          </div>
+        </div>
+        <div className="panel-body">
+          <div className="field">
+            <label htmlFor="timestamp-input">Unix time or ISO 8601 date</label>
+            <input
+              id="timestamp-input"
+              type="text"
+              className={error && 'invalid'}
+              aria-invalid={error !== undefined}
+              title={error}
+              autoComplete="off"
+              spellCheck={false}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+            />
+          </div>
+        </div>
+      </section>
 
       {result?.ok && (
-        <>
-          <p role="status">Read as {result.readAs}</p>
+        <section aria-label="Result" className="panel">
+          <div className="panel-bar">
+            <h2>Result</h2>
+            <span role="status" className="note">
+              Read as {result.readAs}
+            </span>
+          </div>
           <Times milliseconds={result.milliseconds} />
-        </>
+        </section>
       )}
-    </>
+    </div>
   )
 }
 
@@ -97,7 +109,7 @@ function Times({ milliseconds }: { milliseconds: number }) {
               <th scope="row">{name}</th>
               <td>{value}</td>
               <td>
-                <CopyButton text={value} />
+                <CopyButton className="quiet" text={value} />
               </td>
             </tr>
           ))}

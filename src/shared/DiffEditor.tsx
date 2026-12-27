@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { ActionButton } from './ActionButton'
 import { nearestDifference, type DiffOptions } from './diff'
 import { setDiffSource, type DiffResult } from './diffProvider'
 import { ErrorMessage } from './ErrorMessage'
@@ -12,6 +13,8 @@ type Props = {
   rightLabel: string
   options: DiffOptions
   language?: string
+  /** Shown before the buttons. */
+  header?: ReactNode
 } & (
   | { readOnly: true; onLeftChange?: undefined; onRightChange?: undefined }
   | {
@@ -31,6 +34,7 @@ export function DiffEditor({
   onRightChange,
   options: { ignoreWhitespace, ignoreCase, ignoreTrailingComma = false },
   language = 'plaintext',
+  header,
   readOnly = false,
 }: Props) {
   const container = useRef<HTMLDivElement>(null)
@@ -163,13 +167,14 @@ export function DiffEditor({
 
   return (
     <>
-      <div className="toolbar">
-        <button type="button" disabled={!differences.length} onClick={() => goTo('previous')}>
+      <div className="panel-bar diff-bar">
+        {header}
+        <ActionButton icon="up" disabled={!differences.length} onClick={() => goTo('previous')}>
           Previous difference
-        </button>
-        <button type="button" disabled={!differences.length} onClick={() => goTo('next')}>
+        </ActionButton>
+        <ActionButton icon="down" disabled={!differences.length} onClick={() => goTo('next')}>
           Next difference
-        </button>
+        </ActionButton>
         <span role="status">{status()}</span>
       </div>
       {result?.ok === false && <ErrorMessage>Could not compare these texts.</ErrorMessage>}

@@ -3,8 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const side = (page: Page, name: 'Left' | 'Right') => page.getByRole('region', { name, exact: true })
 const differences = (page: Page) => page.getByRole('region', { name: 'Differences' })
-const status = (page: Page) =>
-  page.locator('.toolbar', { has: button(page, 'Next difference') }).getByRole('status')
+const status = (page: Page) => page.locator('.diff-bar').getByRole('status')
 const errorMessage = (page: Page) => page.locator('.message[role=alert]')
 const staleNote = (page: Page) => page.getByText('Input changed since the last run')
 
@@ -90,7 +89,7 @@ test('the result cannot be edited', async ({ page }) => {
 })
 
 test('sample, stale note, swap and clear', async ({ page }) => {
-  await button(page, 'Load sample').click()
+  await button(page, 'Sample').click()
   await button(page, 'Compare').click()
   await expect(status(page)).toHaveText(/^\d+ differences$/)
   await button(page, 'Swap sides').click()

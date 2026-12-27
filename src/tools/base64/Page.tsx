@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
+import { ActionButton, DownloadButton } from '../../shared/ActionButton'
+import { openTextFile } from '../../shared/files'
+import { FileDrop } from '../../shared/FileDrop'
+import { Split } from '../../shared/Split'
 import { CopyButton } from '../../shared/CopyButton'
 import { ErrorMessage } from '../../shared/ErrorMessage'
 import { FileButton } from '../../shared/FileButton'
-import { downloadText } from '../../shared/files'
 import { MarkedTextarea } from '../../shared/MarkedTextarea'
-import { OpenFileButton } from '../../shared/OpenFileButton'
 import { useToolState } from '../../shared/toolState'
 import { decodeText, encodeBytes, encodeText, type DecodeResult } from './logic'
 
@@ -54,8 +56,13 @@ export default function Base64Page() {
     }
   }
 
+  function openFile(opened: File) {
+    if (mode === 'encode') void encodeFile(opened)
+    else void openTextFile(opened, replaceInput, setFileError)
+  }
+
   return (
-    <>
+    <div className="fill multi">
       <div className="toolbar">
         <label>
           Mode{' '}
@@ -71,7 +78,7 @@ export default function Base64Page() {
             <option value="decode">Decode</option>
           </select>
         </label>
-        {mode === 'encode' ? (
+        {mode === 'encode' && (
           <>
             <label>
               <input
@@ -89,59 +96,68 @@ export default function Base64Page() {
               />{' '}
               Padding
             </label>
-            <FileButton label="File to Base64" onFile={(opened) => void encodeFile(opened)} />
           </>
-        ) : (
-          <OpenFileButton onOpen={replaceInput} onError={setFileError} />
         )}
-        <button type="button" onClick={() => replaceInput(samples[mode])}>
-          Load sample
-        </button>
-        <button type="button" onClick={() => replaceInput('')}>
-          Clear
-        </button>
+        <div className="file-actions">
+          <ActionButton icon="file" onClick={() => replaceInput(samples[mode])}>
+            Sample
+          </ActionButton>
+          <ActionButton icon="clear" onClick={() => replaceInput('')}>
+            Clear
+          </ActionButton>
+        </div>
       </div>
 
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
 
-      <div className="panes">
-        <section aria-label="Input">
-          <div className="pane-header">
-            <h2>Input</h2>
+      <Split
+        tool="base64"
+        left={
+          <FileDrop label="Input" onFile={openFile}>
+            <div className="panel-bar">
+              <h2>Input</h2>
+              <div className="file-actions">
+                <FileButton
+                  className="quiet"
+                  label={mode === 'encode' ? 'File to Base64' : 'Open file'}
+                  onFile={openFile}
+                />
+              </div>
+            </div>
             {file && (
-              <span>
+              <p className="panel-note">
                 File: {file.name} ({file.bytes.length.toLocaleString()} bytes). Type to replace it.
-              </span>
+              </p>
             )}
-          </div>
-          <MarkedTextarea
-            aria-label={mode === 'encode' ? 'Text to encode' : 'Base64 to decode'}
-            rows={14}
-            error={result.ok ? undefined : result}
-            value={text}
-            onChange={(event) => replaceInput(event.target.value)}
-          />
-        </section>
-        <section aria-label="Output">
-          <div className="pane-header">
-            <h2>Output</h2>
-            <CopyButton text={output} />
-            <button
-              type="button"
-              disabled={!output}
-              onClick={() => downloadText(mode === 'encode' ? 'base64.txt' : 'decoded.txt', output)}
-            >
-              Download
-            </button>
-          </div>
-          <textarea
-            aria-label={mode === 'encode' ? 'Base64 output' : 'Decoded text'}
-            rows={14}
-            readOnly
-            value={output}
-          />
-        </section>
-      </div>
-    </>
+            <MarkedTextarea
+              aria-label={mode === 'encode' ? 'Text to encode' : 'Base64 to decode'}
+              placeholder={file ? undefined : 'Type, paste or drop a file here'}
+              error={result.ok ? undefined : result}
+              value={text}
+              onChange={(event) => replaceInput(event.target.value)}
+            />
+          </FileDrop>
+        }
+        right={
+          <section aria-label="Output" className="panel">
+            <div className="panel-bar">
+              <h2>Output</h2>
+              <div className="file-actions">
+                <DownloadButton
+                  name={mode === 'encode' ? 'base64.txt' : 'decoded.txt'}
+                  text={output}
+                />
+                <CopyButton className="quiet" text={output} />
+              </div>
+            </div>
+            <textarea
+              aria-label={mode === 'encode' ? 'Base64 output' : 'Decoded text'}
+              readOnly
+              value={output}
+            />
+          </section>
+        }
+      />
+    </div>
   )
 }

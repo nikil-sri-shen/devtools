@@ -1,6 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { ActionButton, IconButton } from '../../shared/ActionButton'
+import { openTextFile } from '../../shared/files'
+import { FileDrop } from '../../shared/FileDrop'
+import { Split } from '../../shared/Split'
+import { JsonStatusBar } from '../../shared/JsonStatusBar'
 import { CopyButton } from '../../shared/CopyButton'
-import { Editor } from '../../shared/Editor'
+import { Editor, type EditorHandle } from '../../shared/Editor'
 import { ErrorMessage } from '../../shared/ErrorMessage'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { useToolState } from '../../shared/toolState'
@@ -44,6 +49,7 @@ type View = { source: string; expanded: Expanded; selection: Selection }
 
 export default function JsonViewerPage() {
   const [input, setInput] = useToolState('json-viewer:input', '')
+  const editor = useRef<EditorHandle>(null)
   const [fileError, setFileError] = useState('')
   const source = useDebounced(input)
   const result = useMemo(() => readTree(source), [source])
@@ -54,21 +60,7 @@ export default function JsonViewerPage() {
   }
 
   return (
-    <>
-      <div className="toolbar">
-        <OpenFileButton
-          accept=".json,.txt,application/json,text/*"
-          onOpen={replaceInput}
-          onError={setFileError}
-        />
-        <button type="button" onClick={() => replaceInput(SAMPLE)}>
-          Load sample
-        </button>
-        <button type="button" onClick={() => replaceInput('')}>
-          Clear
-        </button>
-      </div>
-
+    <div className="fill multi">
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
       {result.ok && result.duplicate && (
         <ErrorMessage kind="warning">
@@ -77,30 +69,59 @@ export default function JsonViewerPage() {
         </ErrorMessage>
       )}
 
-      <div className="panes">
-        <section aria-label="Input">
-          <div className="pane-header">
-            <h2>Input</h2>
-          </div>
-          <Editor
-            label="JSON input"
-            language="json"
-            value={input}
-            onChange={setInput}
-            marker={result.ok ? undefined : result}
-          />
-        </section>
-        <section aria-label="Tree">
-          {result.ok && result.tree ? (
-            <TreePane source={source} tree={result.tree} />
-          ) : (
-            <div className="pane-header">
-              <h2>Tree</h2>
+      <Split
+        tool="json-viewer"
+        left={
+          <FileDrop
+            label="Input"
+            onFile={(file) => void openTextFile(file, replaceInput, setFileError)}
+          >
+            <div className="panel-bar">
+              <h2>Input</h2>
+              <div className="file-actions">
+                <OpenFileButton
+                  accept=".json,.txt,application/json,text/*"
+                  className="quiet"
+                  onOpen={replaceInput}
+                  onError={setFileError}
+                />
+                <ActionButton icon="file" onClick={() => replaceInput(SAMPLE)}>
+                  Sample
+                </ActionButton>
+                <ActionButton icon="clear" disabled={!input} onClick={() => replaceInput('')}>
+                  Clear
+                </ActionButton>
+              </div>
             </div>
-          )}
-        </section>
-      </div>
-    </>
+            <Editor
+              ref={editor}
+              label="JSON input"
+              language="json"
+              placeholder="Paste JSON or drop a file here"
+              value={input}
+              onChange={setInput}
+              marker={result.ok ? undefined : result}
+            />
+            <JsonStatusBar
+              text={input}
+              error={result.ok ? null : result}
+              onGoToError={({ line, column }) => editor.current?.goTo(line, column)}
+            />
+          </FileDrop>
+        }
+        right={
+          <section aria-label="Tree" className="panel">
+            {result.ok && result.tree ? (
+              <TreePane source={source} tree={result.tree} />
+            ) : (
+              <p className="panel-note">
+                {result.ok ? 'The tree appears here.' : 'Fix the underlined error to see the tree.'}
+              </p>
+            )}
+          </section>
+        }
+      />
+    </div>
   )
 }
 
@@ -146,20 +167,7 @@ function TreePane({ source, tree }: { source: string; tree: Tree }) {
 
   return (
     <>
-      <div className="pane-header">
-        <h2>Tree</h2>
-        <button
-          type="button"
-          onClick={() => setView({ source, expanded: expandAll(tree), selection: { index } })}
-        >
-          Expand all
-        </button>
-        <button
-          type="button"
-          onClick={() => setView({ source, expanded: collapseAll(tree), selection: { index: 0 } })}
-        >
-          Collapse all
-        </button>
+      <div className="panel-bar">
         <form
           className="tree-search"
           role="search"
@@ -182,22 +190,37 @@ function TreePane({ source, tree }: { source: string; tree: Tree }) {
               goToMatch(-1)
             }}
           />
-          <button type="button" disabled={matches.length === 0} onClick={() => goToMatch(-1)}>
-            Previous
-          </button>
-          <button type="submit" disabled={matches.length === 0 && query === settledQuery}>
-            Next
-          </button>
-          <span role="status">{matchText}</span>
+          <IconButton
+            icon="up"
+            label="Previous"
+            disabled={matches.length === 0}
+            onClick={() => goToMatch(-1)}
+          />
+          <IconButton
+            icon="down"
+            label="Next"
+            type="submit"
+            disabled={matches.length === 0 && query === settledQuery}
+          />
+          <span role="status" className="note">
+            {matchText}
+          </span>
         </form>
+        <div className="file-actions">
+          <IconButton
+            icon="expand"
+            label="Expand all"
+            onClick={() => setView({ source, expanded: expandAll(tree), selection: { index } })}
+          />
+          <IconButton
+            icon="collapse"
+            label="Collapse all"
+            onClick={() =>
+              setView({ source, expanded: collapseAll(tree), selection: { index: 0 } })
+            }
+          />
+        </div>
       </div>
-      <div className="pane-header">
-        <CopyButton label="Copy path" text={path} />
-        <CopyButton label="Copy value" text={() => valueText(node)} />
-      </div>
-      <code className="tree-path" title={path}>
-        {path || 'Whole document'}
-      </code>
       <TreeView
         tree={tree}
         expanded={expanded}
@@ -207,6 +230,13 @@ function TreePane({ source, tree }: { source: string; tree: Tree }) {
         onSelect={(at) => setView({ source, expanded, selection: { index: at } })}
         onToggle={toggle}
       />
+      <div className="status-bar tree-status">
+        <code className="tree-path" title={path}>
+          {path || 'Whole document'}
+        </code>
+        <CopyButton className="quiet" label="Copy path" text={path} />
+        <CopyButton className="quiet" label="Copy value" text={() => valueText(node)} />
+      </div>
     </>
   )
 }

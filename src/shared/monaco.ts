@@ -47,10 +47,10 @@ monaco.editor.defineTheme('devtools-light', {
   colors: {
     'editor.background': '#ffffff',
     'editor.foreground': '#1f1d47',
-    'editorLineNumber.foreground': '#7a7aa8',
+    'editorLineNumber.foreground': '#6a6994',
     'editorLineNumber.activeForeground': '#1f1d47',
     'editor.lineHighlightBorder': '#e6e8ff',
-    'editor.selectionBackground': '#b5baff',
+    'editor.selectionBackground': '#d5d8ff',
     'editorIndentGuide.background1': '#e0e2fa',
     'editor.placeholder.foreground': '#6a6994',
   },

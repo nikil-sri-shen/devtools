@@ -1,3 +1,4 @@
+import { ActionButton } from '../../shared/ActionButton'
 import { useEffect, useMemo, useState } from 'react'
 import { CopyButton } from '../../shared/CopyButton'
 import { MarkedTextarea } from '../../shared/MarkedTextarea'
@@ -5,6 +6,7 @@ import { useToolState } from '../../shared/toolState'
 import {
   decodeJwt,
   keyKind,
+  tokenParts,
   timeStatus,
   verifyJwt,
   type DecodedJwt,
@@ -37,6 +39,20 @@ const stateLabels: Record<Verification['state'], string> = {
   unverified: 'Decoded, not verified',
 }
 
+const timeBadges: Record<TimeStatus, string> = {
+  valid: 'good',
+  expired: 'bad',
+  'not yet valid': 'bad',
+  'no time limits': '',
+  unreadable: 'bad',
+}
+
+const stateBadges: Record<Verification['state'], string> = {
+  valid: 'good',
+  invalid: 'bad',
+  unverified: '',
+}
+
 export default function JwtDecoderPage() {
   const [token, setToken] = useToolState('jwt-decoder:token', '')
   const [secret, setSecret] = useToolState('jwt-decoder:secret', '')
@@ -52,88 +68,104 @@ export default function JwtDecoderPage() {
   const keyError = problem && decoded?.ok && !decoded.hasCritical ? { message: problem } : undefined
 
   return (
-    <div className="jwt-decoder">
-      <div className="toolbar">
-        <button
-          type="button"
-          onClick={() => {
-            setToken(SAMPLE_TOKEN)
-            setSecret(SAMPLE_SECRET)
-          }}
-        >
-          Load sample
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setToken('')
-            setSecret('')
-            setPublicKey('')
-          }}
-        >
-          Clear
-        </button>
-      </div>
-
-      <div className="field">
-        <label htmlFor="jwt-token">Token</label>
+    <div className="stack">
+      <section aria-label="Encoded token" className="panel">
+        <div className="panel-bar">
+          <h2>
+            <label htmlFor="jwt-token">Token</label>
+          </h2>
+          <div className="file-actions">
+            <ActionButton
+              icon="file"
+              onClick={() => {
+                setToken(SAMPLE_TOKEN)
+                setSecret(SAMPLE_SECRET)
+              }}
+            >
+              Sample
+            </ActionButton>
+            <ActionButton
+              icon="clear"
+              onClick={() => {
+                setToken('')
+                setSecret('')
+                setPublicKey('')
+              }}
+            >
+              Clear
+            </ActionButton>
+          </div>
+        </div>
         <MarkedTextarea
           id="jwt-token"
           rows={5}
+          placeholder="Paste a token, with or without Bearer"
           error={decoded?.ok === false ? decoded : undefined}
+          parts={decoded?.ok ? tokenParts(token) : undefined}
           value={token}
           onChange={(event) => setToken(event.target.value)}
         />
-      </div>
+      </section>
 
       {decoded?.ok && (
         <>
-          {kind === 'secret' && (
-            <div className="field">
-              <label htmlFor="jwt-secret">Secret for {algorithm}</label>
-              <input
-                id="jwt-secret"
-                type="text"
-                className={keyError && 'invalid'}
-                aria-invalid={keyError !== undefined}
-                title={keyError?.message}
-                autoComplete="off"
-                spellCheck={false}
-                value={secret}
-                onChange={(event) => setSecret(event.target.value)}
-              />
+          <section aria-label="Signature" className="panel">
+            <div className="panel-bar">
+              <h2 className="part-title part-signature">Signature</h2>
+              <p className="signature" role="status">
+                <span className={`badge ${stateBadges[verification.state]}`}>
+                  {stateLabels[verification.state]}
+                </span>
+                {kind === undefined && <> {cannotVerify(algorithm)}</>}
+                {!keyError && problem && <> {problem}</>}
+              </p>
             </div>
-          )}
-          {kind === 'public' && (
-            <div className="field">
-              <label htmlFor="jwt-public-key">Public key for {algorithm} (PEM or JWK)</label>
-              <MarkedTextarea
-                id="jwt-public-key"
-                rows={5}
-                error={keyError}
-                value={publicKey}
-                onChange={(event) => setPublicKey(event.target.value)}
-              />
-            </div>
-          )}
-
-          <p className={`message signature-${verification.state}`} role="status">
-            <strong>{stateLabels[verification.state]}</strong>
-            {kind === undefined && <> {cannotVerify(algorithm)}</>}
-            {!keyError && problem && <> {problem}</>}
-          </p>
+            {kind && (
+              <div className="panel-body">
+                {kind === 'secret' ? (
+                  <div className="field">
+                    <label htmlFor="jwt-secret">Secret for {algorithm}</label>
+                    <input
+                      id="jwt-secret"
+                      type="text"
+                      className={keyError && 'invalid'}
+                      aria-invalid={keyError !== undefined}
+                      title={keyError?.message}
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={secret}
+                      onChange={(event) => setSecret(event.target.value)}
+                    />
+                  </div>
+                ) : (
+                  <div className="field">
+                    <label htmlFor="jwt-public-key">Public key for {algorithm} (PEM or JWK)</label>
+                    <MarkedTextarea
+                      id="jwt-public-key"
+                      rows={5}
+                      error={keyError}
+                      value={publicKey}
+                      onChange={(event) => setPublicKey(event.target.value)}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
 
           <Times claims={decoded.claims} />
 
           <div className="panes">
             {[
-              { name: 'Header', text: decoded.header },
-              { name: 'Payload', text: decoded.payload },
-            ].map(({ name, text }) => (
-              <section key={name} aria-label={name}>
-                <div className="pane-header">
-                  <h2>{name}</h2>
-                  <CopyButton text={text} />
+              { name: 'Header', text: decoded.header, part: 'part-header' },
+              { name: 'Payload', text: decoded.payload, part: 'part-payload' },
+            ].map(({ name, text, part }) => (
+              <section key={name} aria-label={name} className="panel">
+                <div className="panel-bar">
+                  <h2 className={`part-title ${part}`}>{name}</h2>
+                  <div className="file-actions">
+                    <CopyButton className="quiet" text={text} />
+                  </div>
                 </div>
                 <pre>{text}</pre>
               </section>
@@ -183,10 +215,15 @@ function Times({ claims }: { claims: TimeClaim[] }) {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [])
+  const status = timeStatus(claims, now / 1000)
 
   return (
-    <section aria-label="Times">
-      <h2>Times: {timeLabels[timeStatus(claims, now / 1000)]}</h2>
+    <section aria-label="Times" className="panel">
+      <div className="panel-bar">
+        <h2>
+          Times <span className={`badge ${timeBadges[status]}`}>{timeLabels[status]}</span>
+        </h2>
+      </div>
       {claims.length > 0 && (
         <div className="table-scroll">
           <table>

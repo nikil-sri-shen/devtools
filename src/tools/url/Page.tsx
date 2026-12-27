@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
+import { ActionButton, DownloadButton } from '../../shared/ActionButton'
+import { openTextFile } from '../../shared/files'
+import { FileDrop } from '../../shared/FileDrop'
+import { Split } from '../../shared/Split'
 import { CopyButton } from '../../shared/CopyButton'
 import { ErrorMessage } from '../../shared/ErrorMessage'
-import { downloadText } from '../../shared/files'
 import { MarkedTextarea } from '../../shared/MarkedTextarea'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { useToolState } from '../../shared/toolState'
@@ -37,7 +40,7 @@ export default function UrlPage() {
   }
 
   return (
-    <>
+    <div className="fill multi">
       <div className="toolbar">
         <label>
           Action{' '}
@@ -59,49 +62,57 @@ export default function UrlPage() {
             <option value="full">Full URL</option>
           </select>
         </label>
-        <OpenFileButton onOpen={replaceInput} onError={setFileError} />
-        <button type="button" onClick={() => replaceInput(samples[action])}>
-          Load sample
-        </button>
-        <button type="button" onClick={() => replaceInput('')}>
-          Clear
-        </button>
+        <div className="file-actions">
+          <ActionButton icon="file" onClick={() => replaceInput(samples[action])}>
+            Sample
+          </ActionButton>
+          <ActionButton icon="clear" onClick={() => replaceInput('')}>
+            Clear
+          </ActionButton>
+        </div>
       </div>
 
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
 
-      <div className="panes">
-        <section aria-label="Input">
-          <div className="pane-header">
-            <h2>Input</h2>
-          </div>
-          <MarkedTextarea
-            aria-label="Text or URL"
-            rows={8}
-            error={result.ok ? undefined : result}
-            value={input}
-            onChange={(event) => replaceInput(event.target.value)}
-          />
-        </section>
-        <section aria-label="Output">
-          <div className="pane-header">
-            <h2>Output</h2>
-            <CopyButton text={output} />
-            <button
-              type="button"
-              disabled={!output}
-              onClick={() => downloadText(`url-${action}d.txt`, output)}
-            >
-              Download
-            </button>
-          </div>
-          <textarea aria-label="Result" rows={8} readOnly value={output} />
-        </section>
-      </div>
+      <Split
+        tool="url"
+        left={
+          <FileDrop
+            label="Input"
+            onFile={(file) => void openTextFile(file, replaceInput, setFileError)}
+          >
+            <div className="panel-bar">
+              <h2>Input</h2>
+              <div className="file-actions">
+                <OpenFileButton className="quiet" onOpen={replaceInput} onError={setFileError} />
+              </div>
+            </div>
+            <MarkedTextarea
+              aria-label="Text or URL"
+              placeholder="Type, paste or drop a file here"
+              error={result.ok ? undefined : result}
+              value={input}
+              onChange={(event) => replaceInput(event.target.value)}
+            />
+          </FileDrop>
+        }
+        right={
+          <section aria-label="Output" className="panel">
+            <div className="panel-bar">
+              <h2>Output</h2>
+              <div className="file-actions">
+                <DownloadButton name={`url-${action}d.txt`} text={output} />
+                <CopyButton className="quiet" text={output} />
+              </div>
+            </div>
+            <textarea aria-label="Result" readOnly value={output} />
+          </section>
+        }
+      />
 
       {parameters.length > 0 && (
-        <section aria-label="Query parameters">
-          <div className="pane-header">
+        <section aria-label="Query parameters" className="panel parameters">
+          <div className="panel-bar">
             <h2>Query parameters, decoded</h2>
           </div>
           <div className="table-scroll">
@@ -124,6 +135,6 @@ export default function UrlPage() {
           </div>
         </section>
       )}
-    </>
+    </div>
   )
 }

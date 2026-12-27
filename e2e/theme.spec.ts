@@ -47,10 +47,10 @@ test('the choice is remembered, and is used before the app starts', async ({ pag
 
 test('stays at the bottom of the screen next to a long page', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 700 })
-  await page.goto('/json-compare')
-  await page.getByRole('button', { name: 'Load sample' }).click()
-  await page.getByRole('button', { name: 'Compare', exact: true }).click()
-  await expect(page.getByText(/^\d+ differences?$/)).toBeVisible()
+  await page.goto('/jwt-decoder')
+  await page.getByRole('button', { name: 'Sample' }).click()
+  await expect(page.getByText('Signature valid')).toBeVisible()
+  await page.setViewportSize({ width: 1200, height: 640 })
   for (const top of [0, 10_000]) {
     await page.evaluate((y) => window.scrollTo(0, y), top)
     await expect(theme(page, 'Dark')).toBeInViewport()

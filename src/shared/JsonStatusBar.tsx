@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { useDebounced } from '../../shared/useDebounced'
-import type { JsonError } from '../../shared/json'
-import { measure } from './logic'
+import { useDebounced } from './useDebounced'
+import type { JsonError } from './json'
+import { measure } from './measure'
 
 type Props = {
   text: string
@@ -10,7 +10,7 @@ type Props = {
   onGoToError: (error: JsonError) => void
 }
 
-export function StatusBar({ text, error, onGoToError }: Props) {
+export function JsonStatusBar({ text, error, onGoToError }: Props) {
   const settled = useDebounced(text)
   const size = useMemo(() => measure(settled), [settled])
   const empty = settled.trim() === ''

@@ -29,6 +29,12 @@ type Props = {
   onToggle: (index: number) => void
 }
 
+function kindOf(preview: string): string {
+  if (preview.startsWith('"')) return 'json-string'
+  if (/^[-\d]/.test(preview)) return 'json-number'
+  return /^[[{]/.test(preview) ? 'json-size' : 'json-word'
+}
+
 /** Draws only the rows that can be seen, because there can be millions. */
 export function TreeView({ tree, expanded, rows, matches, selection, onSelect, onToggle }: Props) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -162,7 +168,7 @@ export function TreeView({ tree, expanded, rows, matches, selection, onSelect, o
                 {hasChildren && (open ? '▾' : '▸')}
               </span>
               {label !== undefined && <span className="tree-key">{label}: </span>}
-              <span>{preview}</span>
+              <span className={kindOf(preview)}>{preview}</span>
             </div>
           )
         })}

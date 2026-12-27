@@ -9,8 +9,7 @@ const editor = (page: Page, name: 'Left' | 'Right') =>
       ? '.monaco-diff-editor .editor.original'
       : '.monaco-diff-editor .editor.modified',
   )
-const status = (page: Page) =>
-  page.locator('.toolbar', { has: button(page, 'Next difference') }).getByRole('status')
+const status = (page: Page) => page.locator('.diff-bar').getByRole('status')
 
 async function open(page: Page, name: 'Left' | 'Right', content: string | Buffer) {
   await side(page, name)
@@ -107,7 +106,7 @@ test('swap, sample and clear', async ({ page }) => {
   expect(await download(page, 'Left')).toBe('right\ntext')
   expect(await download(page, 'Right')).toBe('left\r\ntext')
 
-  await button(page, 'Load sample').click()
+  await button(page, 'Sample').click()
   await expect(status(page)).toHaveText(/^\d+ differences$/)
   await button(page, 'Clear').click()
   await expect(status(page)).toHaveText('')

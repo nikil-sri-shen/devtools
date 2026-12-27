@@ -1,9 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { ActionButton, DownloadButton } from '../../shared/ActionButton'
+import { openTextFile } from '../../shared/files'
+import { FileDrop } from '../../shared/FileDrop'
+import { Split } from '../../shared/Split'
+import { JsonStatusBar } from '../../shared/JsonStatusBar'
 import { CopyButton } from '../../shared/CopyButton'
 import { DiffEditor } from '../../shared/DiffEditor'
-import { Editor } from '../../shared/Editor'
+import { Editor, type EditorHandle } from '../../shared/Editor'
 import { ErrorMessage } from '../../shared/ErrorMessage'
-import { downloadText } from '../../shared/files'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { readPreferences, savePreferences } from '../../shared/preferences'
 import { useToolState } from '../../shared/toolState'
@@ -39,6 +43,7 @@ export default function JsonComparePage() {
     const { ignoreArrayOrder, ignoredFields } = readPreferences()
     return { ignoreArrayOrder, ignoredFields }
   })
+  const editors = { Left: useRef<EditorHandle>(null), Right: useRef<EditorHandle>(null) }
   const [fileError, setFileError] = useState('')
 
   const request = useMemo(
@@ -91,18 +96,73 @@ export default function JsonComparePage() {
   const leftError = errorOf('Left', left, finished?.request.left)
   const rightError = errorOf('Right', right, finished?.request.right)
   const sides = [
-    { name: 'Left', text: left, setText: setLeft, error: leftError },
-    { name: 'Right', text: right, setText: setRight, error: rightError },
+    { name: 'Left' as const, text: left, setText: setLeft, error: leftError },
+    { name: 'Right' as const, text: right, setText: setRight, error: rightError },
   ]
   const wrongSide = leftError ? 'left' : 'right'
   const firstError = leftError ?? rightError
 
+  const [leftPanel, rightPanel] = sides.map(({ name, text, setText, error }) => {
+    const replace = (next: string) => {
+      setFileError('')
+      setText(next)
+    }
+    return (
+      <FileDrop
+        key={name}
+        label={name}
+        onFile={(file) => void openTextFile(file, replace, setFileError)}
+      >
+        <div className="panel-bar">
+          <h2>{name}</h2>
+          <div className="file-actions">
+            <OpenFileButton
+              accept=".json,.txt,application/json,text/*"
+              className="quiet"
+              onOpen={replace}
+              onError={setFileError}
+            />
+            <DownloadButton
+              name={`${name.toLowerCase()}.json`}
+              text={text}
+              type="application/json"
+            />
+            <CopyButton className="quiet" text={text} />
+          </div>
+        </div>
+        <Editor
+          ref={editors[name]}
+          label={`${name} JSON`}
+          language="json"
+          placeholder="Paste JSON or drop a file here"
+          value={text}
+          onChange={setText}
+          marker={error}
+        />
+        <JsonStatusBar
+          text={text}
+          error={error ?? typingErrors[name]}
+          onGoToError={({ line, column }) => editors[name].current?.goTo(line, column)}
+        />
+      </FileDrop>
+    )
+  })
+
+  const header = (
+    <>
+      <h2>Differences</h2>
+      <span aria-live="polite" className="note">
+        {running ? 'Reading the JSON...' : inputChanged && 'Input changed since the last run'}
+      </span>
+    </>
+  )
+
   return (
-    <div className="json-compare">
+    <div className={run ? 'fill multi json-compare compared' : 'fill multi json-compare'}>
       <div className="toolbar">
         <button
-          className="primary"
           type="button"
+          className="primary"
           disabled={!!firstError}
           title={firstError && `${fixFirst(firstError)} (${wrongSide} side)`}
           onClick={() => {
@@ -131,15 +191,17 @@ export default function JsonComparePage() {
             onChange={(event) => changeOptions({ ignoredFields: event.target.value })}
           />
         </label>
-        <button type="button" onClick={swap}>
-          Swap sides
-        </button>
-        <button type="button" onClick={() => replaceBoth(SAMPLE_LEFT, SAMPLE_RIGHT)}>
-          Load sample
-        </button>
-        <button type="button" onClick={clear}>
-          Clear
-        </button>
+        <div className="file-actions">
+          <ActionButton icon="swap" onClick={swap}>
+            Swap sides
+          </ActionButton>
+          <ActionButton icon="file" onClick={() => replaceBoth(SAMPLE_LEFT, SAMPLE_RIGHT)}>
+            Sample
+          </ActionButton>
+          <ActionButton icon="clear" onClick={clear}>
+            Clear
+          </ActionButton>
+        </div>
       </div>
 
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
@@ -152,47 +214,11 @@ export default function JsonComparePage() {
           </ErrorMessage>
         ))}
 
-      <div className="panes">
-        {sides.map(({ name, text, setText, error }) => (
-          <section key={name} aria-label={name}>
-            <div className="pane-header">
-              <h2>{name}</h2>
-              <OpenFileButton
-                accept=".json,.txt,application/json,text/*"
-                onOpen={(opened) => {
-                  setFileError('')
-                  setText(opened)
-                }}
-                onError={setFileError}
-              />
-              <CopyButton text={text} />
-              <button
-                type="button"
-                disabled={!text}
-                onClick={() => downloadText(`${name.toLowerCase()}.json`, text, 'application/json')}
-              >
-                Download
-              </button>
-            </div>
-            <Editor
-              label={`${name} JSON`}
-              language="json"
-              value={text}
-              onChange={setText}
-              marker={error}
-            />
-          </section>
-        ))}
-      </div>
+      <Split tool="json-compare" left={leftPanel} right={rightPanel} />
 
       {run && (
-        <section aria-label="Differences">
-          <div className="pane-header">
-            <h2>Differences</h2>
-            {running && <span role="status">Reading the JSON...</span>}
-            {inputChanged && <span role="status">Input changed since the last run</span>}
-          </div>
-          {result?.ok && (
+        <section aria-label="Differences" className="panel">
+          {result?.ok ? (
             <DiffEditor
               left={result.left}
               right={result.right}
@@ -200,8 +226,11 @@ export default function JsonComparePage() {
               rightLabel="Right JSON, normalised"
               options={diffOptions}
               language="json"
+              header={header}
               readOnly
             />
+          ) : (
+            <div className="panel-bar">{header}</div>
           )}
         </section>
       )}

@@ -1,5 +1,5 @@
+import { ActionButton, DownloadButton } from '../../shared/ActionButton'
 import { CopyButton } from '../../shared/CopyButton'
-import { downloadText } from '../../shared/files'
 import { useToolState } from '../../shared/toolState'
 import { formatUuid, generateUuids, MAX_COUNT, readCount } from './logic'
 
@@ -14,72 +14,63 @@ export default function UuidPage() {
   const output = uuids.map((uuid) => formatUuid(uuid, { uppercase, hyphens })).join('\n')
 
   return (
-    <>
-      <form
-        className="toolbar"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (count !== undefined) setUuids(generateUuids(count))
-        }}
-      >
-        <label>
-          How many{' '}
-          <input
-            type="number"
-            min={1}
-            max={MAX_COUNT}
-            className={error && 'invalid'}
-            aria-invalid={error !== undefined}
-            title={error}
-            value={countText}
-            onChange={(event) => setCountText(event.target.value)}
-          />
-        </label>
-        <button className="primary" type="submit" disabled={count === undefined} title={error}>
-          Generate
-        </button>
-        <label>
-          <input
-            type="checkbox"
-            checked={uppercase}
-            onChange={(event) => setUppercase(event.target.checked)}
-          />{' '}
-          Uppercase
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={hyphens}
-            onChange={(event) => setHyphens(event.target.checked)}
-          />{' '}
-          Hyphens
-        </label>
-        <button type="button" onClick={() => setUuids([])}>
-          Clear
-        </button>
-      </form>
-
-      <section aria-label="Output">
-        <div className="pane-header">
-          <h2>UUIDs (v4)</h2>
-          <CopyButton label="Copy all" text={output} />
-          <button
-            type="button"
-            disabled={!output}
-            onClick={() => downloadText('uuids.txt', `${output}\n`)}
-          >
-            Download
+    <div className="fill">
+      <section aria-label="Output" className="panel">
+        <form
+          className="panel-bar"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (count !== undefined) setUuids(generateUuids(count))
+          }}
+        >
+          <button type="submit" className="primary" disabled={count === undefined} title={error}>
+            Generate
           </button>
-        </div>
+          <label>
+            How many{' '}
+            <input
+              type="number"
+              min={1}
+              max={MAX_COUNT}
+              className={error && 'invalid'}
+              aria-invalid={error !== undefined}
+              title={error}
+              value={countText}
+              onChange={(event) => setCountText(event.target.value)}
+            />
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={uppercase}
+              onChange={(event) => setUppercase(event.target.checked)}
+            />{' '}
+            Uppercase
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={hyphens}
+              onChange={(event) => setHyphens(event.target.checked)}
+            />{' '}
+            Hyphens
+          </label>
+          <div className="file-actions">
+            <DownloadButton name="uuids.txt" text={output && `${output}\n`} />
+            <CopyButton className="quiet" label="Copy all" text={output} />
+            <ActionButton icon="clear" disabled={!output} onClick={() => setUuids([])}>
+              Clear
+            </ActionButton>
+          </div>
+        </form>
         <textarea
-          className="output"
           aria-label="Generated UUIDs"
-          rows={16}
+          placeholder="Random UUIDs (v4) appear here"
           readOnly
           value={output}
         />
       </section>
-    </>
+    </div>
   )
 }

@@ -3,7 +3,7 @@ import { exportSPKI, generateKeyPair, SignJWT, UnsecuredJWT } from 'jose'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const tokenInput = (page: Page) => page.getByLabel('Token', { exact: true })
-const state = (page: Page) => page.locator('.message[role=status]')
+const state = (page: Page) => page.locator('.signature')
 const errorMessage = (page: Page) => page.locator('.message[role=alert]')
 
 test.use({ timezoneId: 'Asia/Kolkata', locale: 'en-GB' })
@@ -14,9 +14,9 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('the sample is valid until one payload character changes', async ({ page }) => {
-  await button(page, 'Load sample').click()
+  await button(page, 'Sample').click()
   await expect(state(page)).toHaveText('Signature valid')
-  await expect(page.getByRole('heading', { name: 'Times: Valid now' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Times Valid now' })).toBeVisible()
   const issued = page.getByRole('row', { name: /iat/ })
   await expect(issued).toContainText('1 Jan 2026, 05:30:00')
   await expect(issued).toContainText('1 Jan 2026, 00:00:00 UTC')
@@ -43,7 +43,7 @@ for (const alg of ['RS256', 'ES256']) {
     const token = await new SignJWT({ exp: 1000 }).setProtectedHeader({ alg }).sign(privateKey)
     await tokenInput(page).fill(`Bearer ${token}`)
     await expect(state(page)).toHaveText('Decoded, not verified')
-    await expect(page.getByRole('heading', { name: 'Times: Expired' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Times Expired' })).toBeVisible()
 
     const keyInput = page.getByLabel(`Public key for ${alg}`)
     await keyInput.fill('nonsense')

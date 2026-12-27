@@ -62,7 +62,7 @@ const tools: Record<string, (page: Page) => Promise<void>> = {
     const token = `${encode({ alg: HOSTILE })}.${encode({ name: HOSTILE, exp: HOSTILE })}.a`
     await field(page, 'Token').fill(token)
     await expect(region(page, 'Payload')).toContainText('onerror=alert(1)')
-    await expect(page.locator('.message[role=status]')).toContainText('onerror=alert(1)')
+    await expect(page.locator('.signature')).toContainText('onerror=alert(1)')
   },
   '/timestamp': async (page) => {
     await field(page, 'Unix time or ISO 8601 date').fill(HOSTILE)

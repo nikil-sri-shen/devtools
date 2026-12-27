@@ -10,7 +10,7 @@ import {
   type CryptoKey,
 } from 'jose'
 import { describe, expect, test } from 'vitest'
-import { decodeJwt, timeStatus, verifyJwt, type DecodedJwt } from './logic'
+import { decodeJwt, timeStatus, verifyJwt, type DecodedJwt, tokenParts } from './logic'
 
 const secret = 'a secret with ünicode, long enough for every algorithm'
 const encode = (text: string) => base64url.encode(text)
@@ -183,4 +183,13 @@ describe('verify', () => {
       message: expect.stringContaining(message),
     })
   })
+})
+
+test('gives the places of the three parts', () => {
+  const token = ' Bearer e30.e30.abc\n'
+  expect(tokenParts(token).map(({ start, end }) => token.slice(start, end))).toEqual([
+    'e30',
+    'e30',
+    'abc',
+  ])
 })
