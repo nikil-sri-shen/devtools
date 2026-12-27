@@ -6,16 +6,19 @@ afterEach(() => {
   localStorage.clear()
 })
 
+const defaults = { indent: 2, ignoreWhitespace: false, ignoreCase: false }
+
 test('saves and reads preferences', () => {
   savePreferences({ indent: 'tab' })
-  expect(readPreferences()).toEqual({ indent: 'tab' })
+  savePreferences({ ignoreCase: true })
+  expect(readPreferences()).toEqual({ ...defaults, indent: 'tab', ignoreCase: true })
 })
 
-test.each(['', 'not json', 'null', '7', '{"indent":3}', '{"indent":"2"}'])(
+test.each(['', 'not json', 'null', '7', '{"indent":3}', '{"indent":"2"}', '{"ignoreCase":"true"}'])(
   'uses defaults for the saved value %j',
   (saved) => {
     localStorage.setItem(PREFERENCES_KEY, saved)
-    expect(readPreferences()).toEqual({ indent: 2 })
+    expect(readPreferences()).toEqual(defaults)
   },
 )
 
@@ -26,5 +29,5 @@ test('works when storage is blocked', () => {
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked)
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked)
   expect(() => savePreferences({ indent: 4 })).not.toThrow()
-  expect(readPreferences()).toEqual({ indent: 2 })
+  expect(readPreferences()).toEqual(defaults)
 })

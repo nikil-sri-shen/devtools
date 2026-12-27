@@ -46,7 +46,7 @@ export const tools: Tool[] = [
     path: '/text-compare',
     category: 'Text',
     keywords: ['compare text', 'text diff', 'difference'],
-    page: NotBuilt,
+    page: lazy(() => import('./text-compare/Page')),
   },
   {
     id: 'base64',

@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
-import { monaco } from './monaco'
+import { editorOptions, monaco, setModelText } from './monaco'
 
 export type EditorMarker = { message: string; line: number; column: number }
 
@@ -28,20 +28,10 @@ export function Editor({
     if (!container.current) return
     const model = monaco.editor.createModel('', language)
     const editor = monaco.editor.create(container.current, {
+      ...editorOptions,
       model,
       readOnly,
       ariaLabel: label,
-      automaticLayout: true,
-      // Tab moves to the next control, so keyboard users are not trapped.
-      tabFocusMode: true,
-      minimap: { enabled: false },
-      scrollBeyondLastLine: false,
-      stickyScroll: { enabled: false },
-      // Input must not turn into something that opens a website.
-      links: false,
-      quickSuggestions: false,
-      wordBasedSuggestions: 'off',
-      unusualLineTerminators: 'off',
     })
     editor.onDidChangeModelContent(() => handleChange(model.getValue()))
     editorRef.current = editor
@@ -54,15 +44,7 @@ export function Editor({
 
   useEffect(() => {
     const model = editorRef.current?.getModel()
-    if (!model || model.getValue() === value) return
-    if (model.getValueLength() === 0) {
-      model.setValue(value)
-    } else {
-      // Unlike setValue, this can be undone.
-      model.pushStackElement()
-      model.pushEditOperations([], [{ range: model.getFullModelRange(), text: value }], () => null)
-      model.pushStackElement()
-    }
+    if (model) setModelText(model, value)
   }, [value, label, language, readOnly])
 
   useEffect(() => {
