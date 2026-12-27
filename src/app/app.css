@@ -133,7 +133,7 @@ main h1 {
 }
 
 .toolbar :is(button, select, input),
-.pane-header :is(button, input) {
+.pane-header :is(button, input, select) {
   font: inherit;
 }
 
@@ -281,8 +281,13 @@ textarea.output {
   align-items: center;
 }
 
+/* Always one line, so the tree does not move between the clicks of a double click. */
 .tree-path {
-  overflow-wrap: anywhere;
+  display: block;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .table-scroll {

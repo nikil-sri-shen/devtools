@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CopyButton } from '../../shared/CopyButton'
 import { ErrorMessage } from '../../shared/ErrorMessage'
+import { OpenInMenu } from '../../shared/OpenInMenu'
 import { FileButton } from '../../shared/FileButton'
 import { downloadText } from '../../shared/files'
 import { OpenFileButton } from '../../shared/OpenFileButton'
@@ -127,6 +128,7 @@ export default function Base64Page() {
           <div className="pane-header">
             <h2>Output</h2>
             <CopyButton text={output} />
+            <OpenInMenu text={output} />
             <button
               type="button"
               disabled={!output}
