@@ -3,6 +3,7 @@ import { matchPath, Outlet, useLocation } from 'react-router'
 import { tools } from '../tools/registry'
 import { saveLastTool } from './lastTool'
 import { Sidebar } from './Sidebar'
+import { ThemeSelect } from './ThemeSelect'
 import { ToolSearch } from './ToolSearch'
 
 export function Layout() {
@@ -20,6 +21,7 @@ export function Layout() {
         <strong>DevTools</strong>
         <ToolSearch />
         <Sidebar />
+        <ThemeSelect />
       </header>
       <main>
         <Outlet />

@@ -39,7 +39,6 @@ test('12 MB on one line is shown up to its end, without freezing', async ({ page
   await expect(page.getByText(/for performance reasons/)).toHaveCount(0)
   await expect(page.locator('.mtkoverflow')).toHaveCount(0)
   await expectNoFreeze(page, 'click at the end of 12 MB on one line')
-  await page.screenshot({ path: process.env.SHOT ?? 'test-results/long-line.png' })
 })
 
 test('a click at the end of a long line does not freeze Text compare', async ({ page }) => {

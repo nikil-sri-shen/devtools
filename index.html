@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>DevTools</title>
+    <script>
+      // Runs before anything is drawn, so a refresh does not flash in the wrong theme.
+      try {
+        const { theme } = JSON.parse(localStorage.getItem('devtools:preferences')) ?? {}
+        if (theme === 'light' || theme === 'dark')
+          document.documentElement.style.colorScheme = theme
+      } catch {
+        // Storage is blocked or damaged. The system theme is used.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -3,6 +3,7 @@ import 'monaco-editor/features/register.all'
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker'
 import { StandaloneServices } from 'monaco-editor/editor/standalone/browser/standaloneServices'
 import { diffServiceOverride } from './diffProvider'
+import { watchDark } from './theme'
 
 // Import this file only from code that is loaded with a tool page: Monaco is large.
 
@@ -32,10 +33,7 @@ monaco.languages.setMonarchTokensProvider('json', {
   },
 })
 
-const dark = window.matchMedia('(prefers-color-scheme: dark)')
-const applyTheme = () => monaco.editor.setTheme(dark.matches ? 'vs-dark' : 'vs')
-applyTheme()
-dark.addEventListener('change', applyTheme)
+watchDark((dark) => monaco.editor.setTheme(dark ? 'vs-dark' : 'vs'))
 
 export const editorOptions = {
   automaticLayout: true,

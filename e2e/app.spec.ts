@@ -45,7 +45,9 @@ for (const shortcut of ['Control+k', 'Meta+k']) {
     await expect(input).toBeFocused()
 
     await page.keyboard.type('minify')
-    await expect(page.getByRole('option', { selected: true })).toHaveText('JSON minify')
+    await expect(page.getByRole('dialog').getByRole('option', { selected: true })).toHaveText(
+      'JSON minify',
+    )
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL('/json-formatter')
     await expect(input).toBeHidden()
@@ -56,7 +58,7 @@ test('search arrows, no match, Escape and clearing', async ({ page }) => {
   await page.goto('/uuid')
   await page.getByRole('button', { name: /Search tools/ }).click()
   const input = page.getByRole('combobox', { name: 'Search tools' })
-  const selected = page.getByRole('option', { selected: true })
+  const selected = page.getByRole('dialog').getByRole('option', { selected: true })
 
   await expect(selected).toHaveText('JSON formatter')
   await page.keyboard.press('ArrowUp')

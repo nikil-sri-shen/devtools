@@ -19,7 +19,15 @@ body {
   min-height: 100vh;
 }
 
+/* Stays on the screen next to a long page, so the theme is always at the bottom. */
 .sidebar {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow-y: auto;
   padding: 16px;
   border-right: 1px solid GrayText;
 }
@@ -58,6 +66,15 @@ body {
   width: 100%;
   margin-top: 12px;
   padding: 6px 8px;
+  font: inherit;
+}
+
+.theme {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.theme select {
   font: inherit;
 }
 
@@ -115,6 +132,8 @@ main h1 {
   }
 
   .sidebar {
+    position: static;
+    height: auto;
     border-right: 0;
     border-bottom: 1px solid GrayText;
   }

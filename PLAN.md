@@ -8,7 +8,7 @@ Phase 1 is the working website only, running locally. Function first, plain styl
 1. Every tool works alone. No tool needs another tool to be used first.
 2. Everything runs in the browser. Tool input is never sent over the network.
 3. Tool input is kept in memory only: it survives switching tools and is gone after a refresh. It is never written to localStorage, the URL or logs.
-4. localStorage holds only preferences (indent size, compare options, last tool).
+4. localStorage holds only preferences (indent size, compare options, last tool, theme).
 5. No third-party scripts, fonts or CDNs at runtime. Bundle everything locally, including Monaco and its workers.
 6. Tool logic is plain TypeScript functions with unit tests. Pages only call them.
 
@@ -114,7 +114,7 @@ Finish, test and commit each step before starting the next.
 - [x] 9. "Open in..." button: optional, copies an output into another tool
 - [x] 10. Large files: move heavy parsing to a Web Worker, test with 5 MB
 - [ ] 11. Use it daily for a week, fix what annoys
-- [ ] 12. Theme switcher at the bottom of the sidebar: System (default), Light, Dark. The choice is remembered
+- [x] 12. Theme switcher at the bottom of the sidebar: System (default), Light, Dark. The choice is remembered
 
 ## Phase 1 is finished when
 

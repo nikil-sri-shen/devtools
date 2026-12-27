@@ -12,12 +12,13 @@ const defaults = {
   ignoreCase: false,
   ignoreArrayOrder: false,
   ignoredFields: '',
+  theme: 'system',
 }
 
 test('saves and reads preferences', () => {
   savePreferences({ indent: 'tab' })
-  savePreferences({ ignoreCase: true })
-  expect(readPreferences()).toEqual({ ...defaults, indent: 'tab', ignoreCase: true })
+  savePreferences({ ignoreCase: true, theme: 'dark' })
+  expect(readPreferences()).toEqual({ ...defaults, indent: 'tab', ignoreCase: true, theme: 'dark' })
 })
 
 test.each([
@@ -29,6 +30,7 @@ test.each([
   '{"indent":"2"}',
   '{"ignoreCase":"true"}',
   '{"ignoredFields":7}',
+  '{"theme":"blue"}',
 ])('uses defaults for the saved value %j', (saved) => {
   localStorage.setItem(PREFERENCES_KEY, saved)
   expect(readPreferences()).toEqual(defaults)

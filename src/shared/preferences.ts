@@ -3,6 +3,9 @@ export const PREFERENCES_KEY = 'devtools:preferences'
 export const indents = [2, 4, 'tab'] as const
 export type Indent = (typeof indents)[number]
 
+export const themes = ['system', 'light', 'dark'] as const
+export type Theme = (typeof themes)[number]
+
 /** Saved in localStorage, so never add tool input here. */
 export type Preferences = {
   indent: Indent
@@ -11,6 +14,8 @@ export type Preferences = {
   ignoreArrayOrder: boolean
   /** Field names separated by commas. */
   ignoredFields: string
+  /** index.html reads this too. */
+  theme: Theme
 }
 
 export function readPreferences(): Preferences {
@@ -26,6 +31,7 @@ export function readPreferences(): Preferences {
     ignoreCase: saved?.ignoreCase === true,
     ignoreArrayOrder: saved?.ignoreArrayOrder === true,
     ignoredFields: typeof saved?.ignoredFields === 'string' ? saved.ignoredFields : '',
+    theme: themes.find((theme) => theme === saved?.theme) ?? 'system',
   }
 }
 
