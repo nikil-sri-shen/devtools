@@ -74,3 +74,12 @@ test('nearest difference to the cursor', () => {
   const previous = [1, 2, 5, 6, 9].map((line) => nearestDifference(differences, line, 'previous'))
   expect(previous).toEqual([2, 0, 0, 1, 2])
 })
+
+test('ignores a comma at the end of a line only when asked', () => {
+  const options = { ignoreWhitespace: false, ignoreCase: false }
+  const count = (ignoreTrailingComma: boolean, left: string, right: string) =>
+    diffLines([left], [right], { ...options, ignoreTrailingComma }).differences.length
+  expect(count(false, '"a": 1', '"a": 1,')).toBe(1)
+  expect(count(true, '"a": 1', '"a": 1,')).toBe(0)
+  expect(count(true, '"a,b"', '"ab"')).toBe(1)
+})

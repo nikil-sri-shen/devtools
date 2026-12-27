@@ -6,7 +6,13 @@ afterEach(() => {
   localStorage.clear()
 })
 
-const defaults = { indent: 2, ignoreWhitespace: false, ignoreCase: false }
+const defaults = {
+  indent: 2,
+  ignoreWhitespace: false,
+  ignoreCase: false,
+  ignoreArrayOrder: false,
+  ignoredFields: '',
+}
 
 test('saves and reads preferences', () => {
   savePreferences({ indent: 'tab' })
@@ -14,13 +20,19 @@ test('saves and reads preferences', () => {
   expect(readPreferences()).toEqual({ ...defaults, indent: 'tab', ignoreCase: true })
 })
 
-test.each(['', 'not json', 'null', '7', '{"indent":3}', '{"indent":"2"}', '{"ignoreCase":"true"}'])(
-  'uses defaults for the saved value %j',
-  (saved) => {
-    localStorage.setItem(PREFERENCES_KEY, saved)
-    expect(readPreferences()).toEqual(defaults)
-  },
-)
+test.each([
+  '',
+  'not json',
+  'null',
+  '7',
+  '{"indent":3}',
+  '{"indent":"2"}',
+  '{"ignoreCase":"true"}',
+  '{"ignoredFields":7}',
+])('uses defaults for the saved value %j', (saved) => {
+  localStorage.setItem(PREFERENCES_KEY, saved)
+  expect(readPreferences()).toEqual(defaults)
+})
 
 test('works when storage is blocked', () => {
   const blocked = () => {

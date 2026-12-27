@@ -38,7 +38,7 @@ export const tools: Tool[] = [
     path: '/json-compare',
     category: 'JSON',
     keywords: ['compare json', 'json diff', 'difference'],
-    page: NotBuilt,
+    page: lazy(() => import('./json-compare/Page')),
   },
   {
     id: 'text-compare',

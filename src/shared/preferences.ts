@@ -4,7 +4,14 @@ export const indents = [2, 4, 'tab'] as const
 export type Indent = (typeof indents)[number]
 
 /** Saved in localStorage, so never add tool input here. */
-export type Preferences = { indent: Indent; ignoreWhitespace: boolean; ignoreCase: boolean }
+export type Preferences = {
+  indent: Indent
+  ignoreWhitespace: boolean
+  ignoreCase: boolean
+  ignoreArrayOrder: boolean
+  /** Field names separated by commas. */
+  ignoredFields: string
+}
 
 export function readPreferences(): Preferences {
   let saved: Partial<Record<keyof Preferences, unknown>> | null = null
@@ -17,6 +24,8 @@ export function readPreferences(): Preferences {
     indent: indents.find((indent) => indent === saved?.indent) ?? 2,
     ignoreWhitespace: saved?.ignoreWhitespace === true,
     ignoreCase: saved?.ignoreCase === true,
+    ignoreArrayOrder: saved?.ignoreArrayOrder === true,
+    ignoredFields: typeof saved?.ignoredFields === 'string' ? saved.ignoredFields : '',
   }
 }
 

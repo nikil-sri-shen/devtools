@@ -9,13 +9,18 @@ type Props = {
   right: string
   leftLabel: string
   rightLabel: string
-  onLeftChange: (text: string) => void
-  onRightChange: (text: string) => void
   options: DiffOptions
   language?: string
-}
+} & (
+  | { readOnly: true; onLeftChange?: undefined; onRightChange?: undefined }
+  | {
+      readOnly?: false
+      onLeftChange: (text: string) => void
+      onRightChange: (text: string) => void
+    }
+)
 
-/** Two editable texts with their differences, and buttons to move between the differences. */
+/** Two texts with their differences, and buttons to move between the differences. */
 export function DiffEditor({
   left,
   right,
@@ -23,8 +28,9 @@ export function DiffEditor({
   rightLabel,
   onLeftChange,
   onRightChange,
-  options: { ignoreWhitespace, ignoreCase },
+  options: { ignoreWhitespace, ignoreCase, ignoreTrailingComma = false },
   language = 'plaintext',
+  readOnly = false,
 }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const editorRef = useRef<monaco.editor.IStandaloneDiffEditor>(null)
@@ -37,11 +43,11 @@ export function DiffEditor({
   }, [])
   const handleLeftChange = useEffectEvent((text: string) => {
     showResult(undefined)
-    if (text !== left) onLeftChange(text)
+    if (text !== left) onLeftChange?.(text)
   })
   const handleRightChange = useEffectEvent((text: string) => {
     showResult(undefined)
-    if (text !== right) onRightChange(text)
+    if (text !== right) onRightChange?.(text)
   })
 
   useEffect(() => {
@@ -50,7 +56,8 @@ export function DiffEditor({
     const modified = monaco.editor.createModel('', language)
     const editor = monaco.editor.createDiffEditor(container.current, {
       ...editorOptions,
-      originalEditable: true,
+      readOnly,
+      originalEditable: !readOnly,
       originalAriaLabel: leftLabel,
       modifiedAriaLabel: rightLabel,
       // The one-column view cannot edit the left side.
@@ -72,21 +79,30 @@ export function DiffEditor({
       original.dispose()
       modified.dispose()
     }
-  }, [leftLabel, rightLabel, language])
+  }, [leftLabel, rightLabel, language, readOnly])
 
   useEffect(() => {
     const model = editorRef.current?.getModel()
     if (!model) return
     setDiffSource(model.modified, {
-      options: { ignoreWhitespace, ignoreCase },
+      options: { ignoreWhitespace, ignoreCase, ignoreTrailingComma },
       onResult: showResult,
     })
-  }, [ignoreWhitespace, ignoreCase, showResult, leftLabel, rightLabel, language])
+  }, [
+    ignoreWhitespace,
+    ignoreCase,
+    ignoreTrailingComma,
+    showResult,
+    leftLabel,
+    rightLabel,
+    language,
+    readOnly,
+  ])
 
   useEffect(() => {
     const model = editorRef.current?.getModel()
     if (model) setModelText(model.original, left)
-  }, [left, leftLabel, rightLabel, language])
+  }, [left, leftLabel, rightLabel, language, readOnly])
 
   useEffect(() => {
     const editor = editorRef.current
@@ -94,7 +110,7 @@ export function DiffEditor({
     if (!editor || !model) return
     // "Next difference" starts from the cursor, so start new text at the top.
     if (setModelText(model.modified, right)) editor.setPosition({ lineNumber: 1, column: 1 })
-  }, [right, leftLabel, rightLabel, language])
+  }, [right, leftLabel, rightLabel, language, readOnly])
 
   const differences = result?.ok ? result.differences : []
 

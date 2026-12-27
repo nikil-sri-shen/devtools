@@ -107,7 +107,7 @@ Finish, test and commit each step before starting the next.
 - [x] 2. Layout, sidebar, routes, registry, Ctrl+K tool search
 - [x] 3. Shared editor and buttons, then JSON formatter (this sets the pattern)
 - [x] 4. Text compare
-- [ ] 5. JSON compare
+- [x] 5. JSON compare
 - [ ] 6. JWT decoder
 - [ ] 7. Base64, URL, Timestamp, UUID
 - [ ] 8. JSON viewer

@@ -132,7 +132,7 @@ main h1 {
   margin-bottom: 12px;
 }
 
-.toolbar :is(button, select),
+.toolbar :is(button, select, input),
 .pane-header button {
   font: inherit;
 }
@@ -163,6 +163,19 @@ main h1 {
   height: calc(100vh - 220px);
   min-height: 240px;
   border: 1px solid GrayText;
+}
+
+.json-compare .editor {
+  height: 50vh;
+}
+
+.json-compare .panes {
+  margin-bottom: 12px;
+}
+
+.json-compare .panes .editor {
+  height: 25vh;
+  min-height: 160px;
 }
 
 .message {

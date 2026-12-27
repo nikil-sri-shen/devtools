@@ -4,6 +4,8 @@ export type DiffOptions = {
   /** Ignores all whitespace inside a line. An added or removed blank line is still a difference. */
   ignoreWhitespace: boolean
   ignoreCase: boolean
+  /** For formatted JSON, where adding a last item also adds a comma to the line before it. */
+  ignoreTrailingComma?: boolean
 }
 
 /** Lines and columns start at 1. The end is not included. */
@@ -54,8 +56,10 @@ export function diffLines(left: string[], right: string[], options: DiffOptions)
   }
 }
 
-function normalise(line: string, { ignoreWhitespace, ignoreCase }: DiffOptions): Line {
+function normalise(line: string, options: DiffOptions): Line {
+  const { ignoreWhitespace, ignoreCase, ignoreTrailingComma } = options
   let text = ignoreCase ? lowerCase(line) : line
+  if (ignoreTrailingComma && text.endsWith(',')) text = text.slice(0, -1)
   if (!ignoreWhitespace || !/\s/.test(text)) return { text, length: line.length }
 
   const offsets: number[] = []
