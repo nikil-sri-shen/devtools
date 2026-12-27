@@ -101,6 +101,7 @@ export default function JsonComparePage() {
     <div className="json-compare">
       <div className="toolbar">
         <button
+          className="primary"
           type="button"
           disabled={!!firstError}
           title={firstError && `${fixFirst(firstError)} (${wrongSide} side)`}

@@ -10,6 +10,8 @@ test('ranks name start, then name, then keyword', () => {
     name,
     path: `/${name}`,
     category: 'Test',
+    icon: 'text' as const,
+    description: '',
     keywords,
     page: () => null,
   })

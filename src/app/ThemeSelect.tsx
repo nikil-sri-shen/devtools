@@ -1,29 +1,33 @@
 import { useState } from 'react'
+import { Icon, type IconName } from '../shared/Icon'
 import { readPreferences, themes, type Theme } from '../shared/preferences'
 import { setTheme } from '../shared/theme'
 
-const labels: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' }
+const choices: Record<Theme, { label: string; icon: IconName }> = {
+  system: { label: 'System', icon: 'monitor' },
+  light: { label: 'Light', icon: 'sun' },
+  dark: { label: 'Dark', icon: 'moon' },
+}
 
 export function ThemeSelect() {
   const [theme, setChosen] = useState(() => readPreferences().theme)
   return (
-    <label className="theme">
-      Theme{' '}
-      <select
-        value={theme}
-        onChange={(event) => {
-          const next = themes.find((value) => value === event.target.value)
-          if (!next) return
-          setChosen(next)
-          setTheme(next)
-        }}
-      >
-        {themes.map((value) => (
-          <option key={value} value={value}>
-            {labels[value]}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="theme" role="radiogroup" aria-label="Theme">
+      {themes.map((value) => (
+        <label key={value} title={`${choices[value].label} theme`}>
+          <input
+            type="radio"
+            name="theme"
+            aria-label={choices[value].label}
+            checked={theme === value}
+            onChange={() => {
+              setChosen(value)
+              setTheme(value)
+            }}
+          />
+          <Icon name={choices[value].icon} />
+        </label>
+      ))}
+    </div>
   )
 }

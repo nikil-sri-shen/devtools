@@ -10,14 +10,15 @@ export const createJsonCheck = () =>
 
 /**
  * Checks JSON while it is typed, outside the page's own thread. The last answer stays until the
- * next one is there, so that buttons and underlines do not flicker during typing.
+ * next one is there, so that buttons and underlines do not flicker during typing. Null means that
+ * the text is valid, and undefined that there is no answer yet.
  */
 export function useJsonError(
   check: ReturnType<typeof createJsonCheck>,
   text: string,
-): JsonError | undefined {
+): JsonError | null | undefined {
   const source = useDebounced(text)
-  const [error, setError] = useState<JsonError | null>(null)
+  const [error, setError] = useState<JsonError | null>()
 
   useEffect(() => {
     let current = true
@@ -29,7 +30,7 @@ export function useJsonError(
     }
   }, [check, source])
 
-  return error ?? undefined
+  return error
 }
 
 /** For a button that needs valid JSON. */

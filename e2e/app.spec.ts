@@ -22,18 +22,84 @@ test('every tool opens by direct URL and after a refresh', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'UUID generator' })).toBeVisible()
 })
 
-test('the sidebar opens a tool, and / returns to it', async ({ page }) => {
+test('home lists every tool, and the ones used last', async ({ page }) => {
   await page.goto('/')
-  await expect(page).toHaveURL('/json-formatter')
-  await page.getByRole('link', { name: 'JWT decoder' }).click()
+  await expect(page).toHaveURL('/')
+  await expect(page).toHaveTitle('DevTools')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('link')).toHaveCount(pages.length)
+  await expect(page.getByRole('region', { name: 'Recently used' })).toHaveCount(0)
+
+  await main.getByRole('link', { name: /^JWT decoder/ }).click()
   await expect(page).toHaveURL('/jwt-decoder')
   await expect(page).toHaveTitle('JWT decoder - DevTools')
+  await page.getByRole('link', { name: 'UUID generator' }).click()
+  await expect(page).toHaveURL('/uuid')
 
-  await page.goto('/')
-  await expect(page).toHaveURL('/jwt-decoder')
+  await page.getByRole('link', { name: 'DevTools home' }).click()
+  await expect(page.getByRole('region', { name: 'Recently used' }).getByRole('link')).toHaveText([
+    'UUID generator',
+    'JWT decoder',
+  ])
   expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({
-    'devtools:last-tool': 'jwt-decoder',
+    'devtools:recent-tools': '["uuid","jwt-decoder"]',
   })
+})
+
+test('home finds a tool by typing at once', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('combobox', { name: 'Search tools' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL('/')
+  await page.keyboard.type('minify')
+  await expect(page.getByRole('option')).toHaveText(['JSON minify', 'JSON formatter'])
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL('/json-formatter')
+})
+
+test('the sidebar collapses to icons, which is remembered', async ({ page }) => {
+  await page.goto('/uuid')
+  const sidebar = page.locator('.sidebar')
+  const width = async () => (await sidebar.boundingBox())?.width ?? 0
+  expect(await width()).toBeGreaterThan(200)
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+  expect(await width()).toBeLessThan(60)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible()
+  expect(await width()).toBeLessThan(60)
+  await page.getByRole('link', { name: 'Base64' }).click()
+  await expect(page).toHaveURL('/base64')
+
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+b' : 'Control+b')
+  await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible()
+  expect(await width()).toBeGreaterThan(200)
+})
+
+test('on a phone the menu opens over the page, and closes after choosing', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.goto('/uuid')
+  const link = page.getByRole('link', { name: 'JSON formatter' })
+  const menu = page.getByRole('button', { name: 'Menu' })
+  await expect(link).toBeHidden()
+  await menu.click()
+  await link.click()
+  await expect(page).toHaveURL('/json-formatter')
+  await expect(link).toBeHidden()
+  await menu.click()
+  await page.keyboard.press('Escape')
+  await expect(link).toBeHidden()
+  await page.keyboard.press('Control+k')
+  await expect(page.getByRole('combobox', { name: 'Search tools' })).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  for (const [path] of [['/'], ...pages]) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(extra, `${path} scrolls sideways`).toBe(0)
+  }
 })
 
 for (const shortcut of ['Control+k', 'Meta+k']) {

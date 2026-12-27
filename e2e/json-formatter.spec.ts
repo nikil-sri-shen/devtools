@@ -145,7 +145,7 @@ test('copy', async ({ page, context }) => {
   await expect(editor(page)).toContainText('[1, 2]')
   await button(page, 'Minify').click()
   await button(page, 'Copy').click()
-  await expect(page.getByText('Copied')).toBeVisible()
+  await expect(button(page, 'Copied')).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('[1,2]')
 
   await page.evaluate(() => {
@@ -208,4 +208,56 @@ test('tool input never leaves the page or gets stored', async ({ page }) => {
   )
   expect(stored).toContain('json-formatter')
   expect([...seen, stored].filter((text) => text.includes(marker))).toEqual([])
+})
+
+test('the bar below shows the state, and an error in it goes to its place', async ({ page }) => {
+  await expect(page.getByText('Paste JSON or drop a file here')).toBeVisible()
+  await openFile(page, '[1,\n2]')
+  await expect(page.getByText('Valid JSON')).toBeVisible()
+  await expect(page.getByText('2 lines · 6 B')).toBeVisible()
+
+  await openFile(page, `[${'\n1,'.repeat(300)}\n1 1]`)
+  await expect(page.getByText('Valid JSON')).toHaveCount(0)
+  await editor(page).locator('.view-lines').click()
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home')
+  await expect(editor(page).locator('.squiggly-error')).toHaveCount(0)
+  await button(page, 'Error on line 302').click()
+  await expect(editor(page).locator('.squiggly-error')).toBeInViewport()
+})
+
+test('a dropped file is opened, and one dropped outside does nothing', async ({ page }) => {
+  const drop = (selector: string) =>
+    page.locator(selector).evaluate((element) => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.items.add(new File(['["dropped"]'], 'data.json'))
+      const options = { dataTransfer, bubbles: true, cancelable: true }
+      element.dispatchEvent(new DragEvent('dragover', options))
+      return element.dispatchEvent(new DragEvent('drop', options))
+    })
+  // False means that the browser does not open the file in place of the site.
+  expect(await drop('h1')).toBe(false)
+  await expect(editor(page)).not.toContainText('dropped')
+  expect(await drop('.monaco-editor .view-lines')).toBe(false)
+  await expect(editor(page)).toContainText('dropped')
+  await expect(page.locator('.drop-target')).toHaveCount(0)
+})
+
+test('the editor fills the window without scrolling the page', async ({ page }) => {
+  for (const height of [600, 1000]) {
+    await page.setViewportSize({ width: 1280, height })
+    await expect
+      .poll(async () => {
+        const box = await editor(page).boundingBox()
+        return box ? Math.round(height - box.y - box.height) : -1
+      })
+      .toBe(16)
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height)
+  }
+})
+
+test('fast typing is never replaced by older text', async ({ page }) => {
+  await editor(page).locator('.view-lines').click()
+  const text = 'the quick brown fox jumps over the lazy dog '.repeat(4)
+  await page.keyboard.type(text)
+  expect(await downloadOutput(page)).toBe(text)
 })

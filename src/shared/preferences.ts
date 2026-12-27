@@ -16,6 +16,7 @@ export type Preferences = {
   ignoredFields: string
   /** index.html reads this too. */
   theme: Theme
+  sidebarCollapsed: boolean
 }
 
 export function readPreferences(): Preferences {
@@ -32,6 +33,7 @@ export function readPreferences(): Preferences {
     ignoreArrayOrder: saved?.ignoreArrayOrder === true,
     ignoredFields: typeof saved?.ignoredFields === 'string' ? saved.ignoredFields : '',
     theme: themes.find((theme) => theme === saved?.theme) ?? 'system',
+    sidebarCollapsed: saved?.sidebarCollapsed === true,
   }
 }
 

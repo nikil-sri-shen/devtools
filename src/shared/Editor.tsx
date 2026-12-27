@@ -1,21 +1,28 @@
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent, useImperativeHandle, useRef, type Ref } from 'react'
 import { hasLongLine, matchBrackets } from './longLine'
-import { editorOptions, keepLongLinesCut, monaco, setModelText } from './monaco'
+import { editorOptions, keepLongLinesCut, monaco, onEdit, setModelText } from './monaco'
 
 export type EditorMarker = { message: string; line: number; column: number }
 
+export type EditorHandle = { goTo: (line: number, column: number) => void }
+
 type Props = {
+  ref?: Ref<EditorHandle>
   label: string
   value: string
   language?: string
   marker?: EditorMarker
+  /** Shown while the editor is empty. */
+  placeholder?: string
 } & ({ readOnly: true; onChange?: undefined } | { readOnly?: false; onChange: (v: string) => void })
 
 export function Editor({
+  ref,
   label,
   value,
   language = 'plaintext',
   marker,
+  placeholder,
   readOnly = false,
   onChange,
 }: Props) {
@@ -33,16 +40,27 @@ export function Editor({
       model,
       readOnly,
       ariaLabel: label,
+      placeholder,
     })
     keepLongLinesCut(editor)
-    editor.onDidChangeModelContent(() => handleChange(model.getValue()))
+    onEdit(model, (text) => handleChange(text))
     editorRef.current = editor
     return () => {
       editorRef.current = null
       editor.dispose()
       model.dispose()
     }
-  }, [label, language, readOnly])
+  }, [label, language, readOnly, placeholder])
+
+  useImperativeHandle(ref, () => ({
+    goTo(line, column) {
+      const editor = editorRef.current
+      if (!editor) return
+      editor.setPosition({ lineNumber: line, column })
+      editor.revealPositionInCenter({ lineNumber: line, column })
+      editor.focus()
+    },
+  }))
 
   useEffect(() => {
     const editor = editorRef.current
@@ -61,7 +79,7 @@ export function Editor({
       editor.setPosition({ lineNumber: 1, column: 1 })
       editor.setScrollPosition({ scrollTop: 0, scrollLeft: 0 })
     }
-  }, [value, label, language, readOnly])
+  }, [value, label, language, readOnly, placeholder])
 
   useEffect(() => {
     const editor = editorRef.current
@@ -92,7 +110,7 @@ export function Editor({
     if (!editor.hasTextFocus()) {
       editor.revealPositionInCenterIfOutsideViewport({ lineNumber: line, column })
     }
-  }, [marker, label, language, readOnly])
+  }, [marker, label, language, readOnly, placeholder])
 
   return <div ref={container} className="editor" />
 }

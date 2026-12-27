@@ -1,15 +1,10 @@
 import { Suspense } from 'react'
-import { Navigate, type RouteObject } from 'react-router'
+import type { RouteObject } from 'react-router'
 import { tools } from '../tools/registry'
 import { ErrorPage } from './ErrorPage'
-import { getStartTool } from './lastTool'
+import { Home } from './Home'
 import { Layout } from './Layout'
 import { NotFound } from './NotFound'
-
-function Home() {
-  const tool = getStartTool(tools)
-  return tool ? <Navigate to={tool.path} replace /> : <NotFound />
-}
 
 export const routes: RouteObject[] = [
   {

@@ -3,7 +3,7 @@ import { nearestDifference, type DiffOptions } from './diff'
 import { setDiffSource, type DiffResult } from './diffProvider'
 import { ErrorMessage } from './ErrorMessage'
 import { matchBrackets } from './longLine'
-import { editorOptions, keepLongLinesCut, monaco, setModelText } from './monaco'
+import { editorOptions, keepLongLinesCut, monaco, onEdit, setModelText } from './monaco'
 
 type Props = {
   left: string
@@ -72,8 +72,8 @@ export function DiffEditor({
     // Monaco never disposes a view model that it creates itself, and would keep comparing.
     const viewModel = editor.createViewModel({ original, modified })
     editor.setModel(viewModel)
-    original.onDidChangeContent(() => handleLeftChange(original.getValue()))
-    modified.onDidChangeContent(() => handleRightChange(modified.getValue()))
+    onEdit(original, (text) => handleLeftChange(text))
+    onEdit(modified, (text) => handleRightChange(text))
     editorRef.current = editor
     return () => {
       editorRef.current = null

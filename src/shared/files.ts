@@ -19,6 +19,18 @@ export async function readTextFile(file: File): Promise<string> {
   return text
 }
 
+export async function openTextFile(
+  file: File,
+  onOpen: (text: string) => void,
+  onError: (message: string) => void,
+): Promise<void> {
+  try {
+    onOpen(await readTextFile(file))
+  } catch (error) {
+    onError(error instanceof Error ? error.message : 'Could not open the file.')
+  }
+}
+
 export function downloadText(name: string, text: string, type = 'text/plain'): void {
   const url = URL.createObjectURL(new Blob([text], { type }))
   const link = document.createElement('a')

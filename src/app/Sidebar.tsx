@@ -1,7 +1,6 @@
 import { NavLink } from 'react-router'
-import { tools } from '../tools/registry'
-
-const categories = [...new Set(tools.map((tool) => tool.category))]
+import { Icon } from '../shared/Icon'
+import { categories, tools } from '../tools/registry'
 
 export function Sidebar() {
   return (
@@ -14,7 +13,10 @@ export function Sidebar() {
               .filter((tool) => tool.category === category)
               .map((tool) => (
                 <li key={tool.id}>
-                  <NavLink to={tool.path}>{tool.name}</NavLink>
+                  <NavLink to={tool.path} title={tool.name}>
+                    <Icon name={tool.icon} />
+                    <span className="label">{tool.name}</span>
+                  </NavLink>
                 </li>
               ))}
           </ul>

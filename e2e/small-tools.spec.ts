@@ -147,7 +147,7 @@ test('UUID: generates many, formats and copies them', async ({ page }) => {
   const formatted = first.toUpperCase().replaceAll('-', '')
   await expect(output).toHaveValue(formatted)
   await button(page, 'Copy all').click()
-  await expect(page.getByText('Copied')).toBeVisible()
+  await expect(button(page, 'Copied')).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(formatted)
 
   await field(page, 'How many').fill('1001')

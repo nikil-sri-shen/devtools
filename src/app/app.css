@@ -1,22 +1,181 @@
+/* Palettes: light https://colorhunt.co/palette/9fa1ffb5baffaee2ffd9f9df
+   and dark https://colorhunt.co/palette/2900445000718a2a78eee3b0. Text colours are added, because
+   the palettes are too light or too dark to read on their own. The dark backgrounds are almost
+   neutral, and the palette is only for highlights. monaco.ts repeats some of these colours. */
 :root {
   color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  --bg: light-dark(#f7f8ff, #17141c);
+  --surface: light-dark(#ffffff, #121016);
+  --sidebar: light-dark(#eceeff, #1c1822);
+  --raised: light-dark(#ffffff, #241e2c);
+  --border: light-dark(#d3d6fa, #3a3145);
+  --control-border: light-dark(#8689d6, #7f6d8c);
+  --text: light-dark(#1f1d47, #f1edf4);
+  --muted: light-dark(#56557f, #b9afc1);
+  --accent: light-dark(#9fa1ff, #eee3b0);
+  --accent-hover: light-dark(#b5baff, #fff6cf);
+  --on-accent: light-dark(#1f1d47, #290044);
+  --hover: light-dark(#d8f0ff, #3a1550);
+  --selected: light-dark(#b5baff, #500071);
+  --badge: light-dark(#aee2ff, #500071);
+  --focus: light-dark(#4f50c9, #eee3b0);
+  --good: light-dark(#1b6e2d, #9be8ab);
+  --good-bg: light-dark(#d9f9df, #1e4030);
+  --bad: light-dark(#b00020, #ff9d94);
+  --warning: light-dark(#8a5a00, #ffca66);
+  --underline: light-dark(#e51400, #ff6b6b);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 8px;
+  --topbar: 0px;
+  font:
+    0.9375rem/1.5 system-ui,
+    sans-serif;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--text);
 }
 
 :focus-visible {
-  outline: 2px solid Highlight;
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
+}
+
+a {
+  color: inherit;
+}
+
+code {
+  font: 0.85rem/1.5 var(--mono);
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Controls. :where keeps these weak, and the editor's own controls are left alone. */
+:where(.layout button:not(.monaco-editor *, .monaco-diff-editor *)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 4px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.layout button:not(.monaco-editor *, .monaco-diff-editor *)):hover:enabled {
+  background: var(--hover);
+}
+
+:where(.layout button:not(.monaco-editor *, .monaco-diff-editor *)):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.layout .primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.layout .primary:hover:enabled {
+  background: var(--accent-hover);
+}
+
+.layout .quiet {
+  padding: 4px 8px;
+  border-color: transparent;
+  background: none;
+}
+
+.layout .quiet:hover:enabled {
+  background: var(--hover);
+}
+
+:where(
+  .layout
+    :is(select, textarea, input:not([type='checkbox'], [type='radio'])):not(
+      .monaco-editor *,
+      .monaco-diff-editor *
+    )
+) {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  background-color: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+:where(.layout select) {
+  appearance: none;
+  padding-right: 26px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position:
+    right 13px center,
+    right 8px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0 2px 0 0;
+  accent-color: var(--accent);
+  vertical-align: -3px;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+kbd {
+  color: var(--muted);
+  font: 0.75rem system-ui;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  min-height: 100vh;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.topbar {
+  display: none;
+}
+
+.brand {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* Stays on the screen next to a long page, so the theme is always at the bottom. */
@@ -26,116 +185,454 @@ body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  overflow-y: auto;
-  padding: 16px;
-  border-right: 1px solid GrayText;
+  height: 100dvh;
+  overflow: hidden auto;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  background: var(--sidebar);
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-left: 8px;
 }
 
 .sidebar h2 {
-  margin: 16px 0 4px;
-  font-size: 0.8rem;
+  margin: 14px 8px 2px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
-.sidebar ul,
-.search ul {
+:is(.sidebar nav, .search-box, .home) ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.sidebar a {
-  display: block;
+.sidebar nav a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 32px;
+  box-sizing: border-box;
   padding: 4px 8px;
-  color: inherit;
+  border-radius: 6px;
   text-decoration: none;
 }
 
-.sidebar a:hover {
-  text-decoration: underline;
+.sidebar nav a:hover {
+  background: var(--hover);
 }
 
-.sidebar a.active {
-  background: SelectedItem;
-  color: SelectedItemText;
+.sidebar nav a.active {
+  background: var(--selected);
+  font-weight: 600;
 }
 
-.search-button {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  margin-top: 12px;
-  padding: 6px 8px;
-  font: inherit;
+.layout .search-button {
+  justify-content: flex-start;
+  padding: 4px 8px;
+}
+
+.search-button kbd {
+  margin-left: auto;
 }
 
 .theme {
+  display: flex;
+  align-self: flex-start;
+  gap: 2px;
   margin-top: auto;
-  padding-top: 16px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
-.theme select {
-  font: inherit;
+.sidebar nav {
+  padding-bottom: 16px;
+}
+
+.theme label {
+  position: relative;
+  display: flex;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.theme label:hover {
+  background: var(--hover);
+}
+
+.theme label:has(:checked) {
+  background: var(--selected);
+}
+
+.theme label:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+}
+
+/* Invisible, but still there for the keyboard and screen readers. */
+.theme input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 main {
-  padding: 16px 24px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px 20px;
 }
 
-main h1 {
-  margin-top: 0;
-  font-size: 1.5rem;
+/* A page with .fill is exactly as high as the window. */
+main:has(> .fill) {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--topbar));
+  min-height: 420px;
+}
+
+.fill {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.panel.drop-target {
+  outline: 2px dashed var(--focus);
+  outline-offset: -2px;
+}
+
+.panel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.panel .editor {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.status-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.status-valid {
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.layout .status-error {
+  min-height: 0;
+  padding: 1px 8px;
+  border-color: var(--bad);
+  border-radius: 99px;
+  background: none;
+  color: var(--bad);
 }
 
 .search {
   width: min(480px, 90vw);
   margin-top: 15vh;
   padding: 0;
-  border: 1px solid GrayText;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--text);
+  /* The menu around it is hidden on phones. */
+  visibility: visible;
 }
 
-.search-content {
+.search::backdrop {
+  background: rgb(20 0 35 / 45%);
+}
+
+.search .search-box {
   padding: 12px;
 }
 
-.search input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 8px;
-  font: inherit;
+.search-input {
+  position: relative;
 }
 
-.search ul {
+.search-input .icon {
+  position: absolute;
+  top: calc(50% - 8px);
+  left: 12px;
+  color: var(--muted);
+}
+
+.search-input input {
+  width: 100%;
+  min-height: 44px;
+  padding-left: 38px;
+  border-radius: var(--radius);
+}
+
+.search-box ul {
   max-height: 50vh;
-  margin-top: 8px;
   overflow-y: auto;
 }
 
-.search li {
-  padding: 6px 8px;
+.search-box ul:not(:empty) {
+  margin-top: 8px;
+}
+
+.search-box li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
-.search li[aria-selected='true'] {
-  background: SelectedItem;
-  color: SelectedItemText;
+.search-box li:hover {
+  background: var(--hover);
 }
 
-.search p {
+.search-box li[aria-selected='true'] {
+  background: var(--selected);
+}
+
+.search-box p {
   margin: 0;
 }
 
-@media (max-width: 640px) {
+.search-box p:not(:empty) {
+  padding: 8px 12px 0;
+}
+
+.home {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 4vh 0;
+}
+
+.home h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.home-note {
+  margin: 4px 0 20px;
+  color: var(--muted);
+}
+
+.home h2 {
+  margin: 24px 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.recent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recent a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--badge);
+  text-decoration: none;
+}
+
+.recent a:hover {
+  background: var(--selected);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--raised);
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--control-border);
+  background: var(--hover);
+}
+
+.card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.card strong,
+.card-text {
+  display: block;
+}
+
+.card-text {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 761px) {
+  .collapsed {
+    grid-template-columns: 57px minmax(0, 1fr);
+  }
+
+  .collapsed .sidebar-top {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .collapsed .sidebar :is(.brand, kbd) {
+    display: none;
+  }
+
+  /* Hidden from view only, so links keep their names for screen readers. */
+  .collapsed .sidebar .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .collapsed .sidebar h2 {
+    height: 1px;
+    margin: 8px 4px;
+    overflow: hidden;
+    background: var(--border);
+    color: transparent;
+  }
+
+  .collapsed .theme {
+    flex-direction: column;
+    align-self: center;
+  }
+
+  .collapsed .theme label {
+    padding: 6px;
+  }
+}
+
+/* Layout.tsx uses the same width. */
+@media (max-width: 760px) {
+  :root {
+    --topbar: 48px;
+  }
+
   .layout {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
   }
 
+  .topbar {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    box-sizing: border-box;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    height: var(--topbar);
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--sidebar);
+  }
+
   .sidebar {
-    position: static;
-    height: auto;
-    border-right: 0;
-    border-bottom: 1px solid GrayText;
+    position: fixed;
+    z-index: 30;
+    top: var(--topbar);
+    left: 0;
+    width: 260px;
+    height: calc(100dvh - var(--topbar));
+    visibility: hidden;
+  }
+
+  .menu-open .sidebar {
+    visibility: visible;
+  }
+
+  .sidebar-top {
+    display: none;
+  }
+
+  .scrim {
+    position: fixed;
+    z-index: 25;
+    inset: var(--topbar) 0 0;
+    background: rgb(20 0 35 / 45%);
+  }
+
+  main {
+    padding: 12px;
+  }
+
+  .file-actions {
+    margin-left: 0;
   }
 }
 
@@ -149,11 +646,6 @@ main h1 {
 
 .toolbar {
   margin-bottom: 12px;
-}
-
-.toolbar :is(button, select, input),
-.pane-header :is(button, input) {
-  font: inherit;
 }
 
 .pane-header {
@@ -181,7 +673,9 @@ main h1 {
 .editor {
   height: calc(100vh - 220px);
   min-height: 240px;
-  border: 1px solid GrayText;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 /* Replaces Monaco's "Show more" link, which keepLongLinesCut() turns off. */
@@ -219,33 +713,35 @@ main h1 {
   margin: 0 0 12px;
   padding: 8px 12px;
   border-left: 4px solid;
+  border-radius: 6px;
+  background: var(--raised);
   overflow-wrap: anywhere;
 }
 
 .message.error {
-  border-color: light-dark(#b00020, #ff8a80);
+  border-color: var(--bad);
 }
 
 .message.warning {
-  border-color: light-dark(#8a5a00, #ffca66);
+  border-color: var(--warning);
 }
 
 .message.signature-valid {
-  border-color: light-dark(#1b6e2d, #7fd992);
+  border-color: var(--good);
 }
 
 .message.signature-invalid {
-  border-color: light-dark(#b00020, #ff8a80);
+  border-color: var(--bad);
 }
 
 .invalid {
-  text-decoration: underline wavy light-dark(#e51400, #f14c4c);
+  text-decoration: underline wavy var(--underline);
   text-decoration-skip-ink: none;
 }
 
 /* An empty box has no text to underline. */
 :is(input, textarea).invalid {
-  border-color: light-dark(#e51400, #f14c4c);
+  border-color: var(--underline);
 }
 
 .marked {
@@ -271,7 +767,7 @@ main h1 {
 
 .marked-copy > div {
   padding: 8px;
-  font: 0.85rem monospace;
+  font: 0.85rem/1.5 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
@@ -288,7 +784,7 @@ textarea.output {
   box-sizing: border-box;
   width: 100%;
   padding: 8px;
-  font: 0.85rem monospace;
+  font: 0.85rem/1.5 var(--mono);
 }
 
 .jwt-decoder h2 {
@@ -296,11 +792,14 @@ textarea.output {
 }
 
 .jwt-decoder pre {
+  border-radius: 6px;
+  background: var(--surface);
+  font: 0.85rem/1.5 var(--mono);
   max-height: 50vh;
   margin: 0;
   padding: 8px;
   overflow: auto;
-  border: 1px solid GrayText;
+  border: 1px solid var(--border);
 }
 
 .exact-text {
@@ -311,7 +810,8 @@ textarea.output {
 .tree {
   position: relative;
   overflow: auto;
-  font: 0.85rem monospace;
+  background: var(--surface);
+  font: 0.85rem/1.5 var(--mono);
 }
 
 .tree-rows {
@@ -330,12 +830,11 @@ textarea.output {
 }
 
 .tree-row.match {
-  background: light-dark(#fff2a8, #5c4d00);
+  background: light-dark(#d9f9df, #5c4d00);
 }
 
 .tree-row[aria-selected='true'] {
-  background: SelectedItem;
-  color: SelectedItemText;
+  background: var(--selected);
 }
 
 .tree-arrow {

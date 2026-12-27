@@ -8,7 +8,7 @@ Phase 1 is the working website only, running locally. Function first, plain styl
 1. Every tool works alone. No tool needs another tool to be used first.
 2. Everything runs in the browser. Tool input is never sent over the network.
 3. Tool input is kept in memory only: it survives switching tools and is gone after a refresh. It is never written to localStorage, the URL or logs.
-4. localStorage holds only preferences (indent size, compare options, last tool, theme).
+4. localStorage holds only preferences (indent size, compare options, recently used tools, theme, sidebar).
 5. No third-party scripts, fonts or CDNs at runtime. Bundle everything locally, including Monaco and its workers.
 6. Tool logic is plain TypeScript functions with unit tests. Pages only call them.
 
@@ -124,6 +124,18 @@ Finish, test and commit each step before starting the next.
 - Lint, type check, unit tests and production build all pass
 - The browser network tab shows no request containing tool input
 - `npm run build` gives a static `dist/` folder that works with `npm run preview`
+
+## Phase 2: design
+
+Calm and compact, like a code editor. Plain CSS, no component library.
+Colours: [light](https://colorhunt.co/palette/9fa1ffb5baffaee2ffd9f9df) and [dark](https://colorhunt.co/palette/2900445000718a2a78eee3b0).
+
+- [x] 1. Shared colours and controls for every tool, light and dark
+- [x] 2. Sidebar that collapses to icons, and a home page at `/` with search and recently used tools
+- [x] 3. JSON formatter: one panel that fills the window, status bar, dropping a file
+- [x] 4. Review the look
+- [ ] 5. The same layout for the other tools. JSON compare: inputs shrink after comparing. JSON viewer: one toolbar row, coloured values. JWT decoder: coloured token parts, badges
+- [ ] 6. Final checks: phone, keyboard, contrast, large files
 
 ## Note for later hosting
 

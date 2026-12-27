@@ -1,12 +1,19 @@
 import { useRef } from 'react'
+import { Icon } from './Icon'
 
-type Props = { label: string; accept?: string; onFile: (file: File) => void }
+type Props = {
+  label: string
+  accept?: string
+  className?: string
+  onFile: (file: File) => void
+}
 
-export function FileButton({ label, accept, onFile }: Props) {
+export function FileButton({ label, accept, className, onFile }: Props) {
   const input = useRef<HTMLInputElement>(null)
   return (
     <>
-      <button type="button" onClick={() => input.current?.click()}>
+      <button type="button" className={className} onClick={() => input.current?.click()}>
+        <Icon name="folder" />
         {label}
       </button>
       <input

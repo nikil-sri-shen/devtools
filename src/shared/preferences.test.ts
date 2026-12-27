@@ -13,6 +13,7 @@ const defaults = {
   ignoreArrayOrder: false,
   ignoredFields: '',
   theme: 'system',
+  sidebarCollapsed: false,
 }
 
 test('saves and reads preferences', () => {

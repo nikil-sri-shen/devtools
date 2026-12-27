@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const theme = (page: Page) => page.getByRole('combobox', { name: 'Theme' })
+const theme = (page: Page, name: string) => page.getByRole('radio', { name, exact: true })
 const darkEditor = (page: Page) => page.locator('.monaco-editor.vs-dark').first()
 const lightEditor = (page: Page) => page.locator('.monaco-editor.vs').first()
 
@@ -14,7 +14,7 @@ const isDark = (page: Page) =>
 test('follows the system until a theme is chosen', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/json-formatter')
-  await expect(theme(page)).toHaveValue('system')
+  await expect(theme(page, 'System')).toBeChecked()
   await expect(lightEditor(page)).toBeVisible()
   expect(await isDark(page)).toBe(false)
 
@@ -22,10 +22,10 @@ test('follows the system until a theme is chosen', async ({ page }) => {
   await expect(darkEditor(page)).toBeVisible()
   expect(await isDark(page)).toBe(true)
 
-  await theme(page).selectOption('Light')
+  await theme(page, 'Light').check()
   await expect(lightEditor(page)).toBeVisible()
   expect(await isDark(page)).toBe(false)
-  await theme(page).selectOption('System')
+  await theme(page, 'System').check()
   await expect(darkEditor(page)).toBeVisible()
   expect(await isDark(page)).toBe(true)
 })
@@ -33,10 +33,10 @@ test('follows the system until a theme is chosen', async ({ page }) => {
 test('the choice is remembered, and is used before the app starts', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/json-formatter')
-  await theme(page).selectOption('Dark')
+  await theme(page, 'Dark').check()
   await expect(darkEditor(page)).toBeVisible()
   await page.reload()
-  await expect(theme(page)).toHaveValue('dark')
+  await expect(theme(page, 'Dark')).toBeChecked()
   await expect(darkEditor(page)).toBeVisible()
 
   await page.route('**/*.js', (route) => route.abort())
@@ -53,10 +53,10 @@ test('stays at the bottom of the screen next to a long page', async ({ page }) =
   await expect(page.getByText(/^\d+ differences?$/)).toBeVisible()
   for (const top of [0, 10_000]) {
     await page.evaluate((y) => window.scrollTo(0, y), top)
-    await expect(theme(page)).toBeInViewport()
+    await expect(theme(page, 'Dark')).toBeInViewport()
   }
   if (process.env.SHOT) {
-    await theme(page).selectOption('Dark')
+    await theme(page, 'Dark').check()
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.screenshot({ path: process.env.SHOT })
   }

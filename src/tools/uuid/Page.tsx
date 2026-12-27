@@ -36,7 +36,7 @@ export default function UuidPage() {
             onChange={(event) => setCountText(event.target.value)}
           />
         </label>
-        <button type="submit" disabled={count === undefined} title={error}>
+        <button className="primary" type="submit" disabled={count === undefined} title={error}>
           Generate
         </button>
         <label>
