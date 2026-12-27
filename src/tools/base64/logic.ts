@@ -1,5 +1,7 @@
+import type { TextError } from '../../shared/MarkedTextarea'
+
 export type Base64Options = { urlSafe: boolean; padding: boolean }
-export type DecodeResult = { ok: true; text: string } | { ok: false; message: string }
+export type DecodeResult = { ok: true; text: string } | ({ ok: false } & TextError)
 
 export function encodeText(text: string, options: Base64Options): string {
   return encodeBytes(new TextEncoder().encode(text), options)
@@ -24,6 +26,8 @@ export function decodeText(input: string): DecodeResult {
     return {
       ok: false,
       message: `"${invalid[0]}" at character ${invalid.index + 1} is not a Base64 character.`,
+      start: invalid.index,
+      end: invalid.index + invalid[0].length,
     }
   }
 
@@ -33,8 +37,12 @@ export function decodeText(input: string): DecodeResult {
   while (compact[end - 1] === '=') end--
   const data = compact.slice(0, end)
   if (data.includes('=')) {
+    let start = input.indexOf('=')
+    while (/[=\s]/.test(input.charAt(start))) start++
     return {
       ok: false,
+      start,
+      end: input.length,
       message: 'There is text after the "=" padding. Decode one value at a time.',
     }
   }

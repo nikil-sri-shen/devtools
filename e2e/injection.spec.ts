@@ -28,8 +28,8 @@ const tools: Record<string, (page: Page) => Promise<void>> = {
     await expect(region(page, 'JSON')).toContainText('onerror=alert(1)')
     // Error messages can contain input too.
     await openFile(page, `{"a":1,${HOSTILE}`)
-    await button(page, 'Format').click()
-    await expect(page.locator('.message[role=alert]')).toBeVisible()
+    await page.locator('.squiggly-error').hover({ force: true })
+    await expect(page.locator('.monaco-hover-content').first()).toBeVisible()
     await openFile(page, Buffer.from([0xff]))
     await expect(page.locator('.message[role=alert]').first()).toContainText('onerror=alert(4)')
   },
@@ -66,7 +66,7 @@ const tools: Record<string, (page: Page) => Promise<void>> = {
   },
   '/timestamp': async (page) => {
     await field(page, 'Unix time or ISO 8601 date').fill(HOSTILE)
-    await expect(page.locator('.message[role=alert]')).toBeVisible()
+    await expect(field(page, 'Unix time or ISO 8601 date')).toHaveClass('invalid')
   },
   [`/${encodeURIComponent(HOSTILE)}`]: async (page) => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Page not found')

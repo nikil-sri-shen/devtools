@@ -61,16 +61,21 @@ test('options apply at once and are remembered', async ({ page }) => {
   await expect(side(page, 'Left').locator('.view-lines')).toHaveText('')
 })
 
-test('an error names the side, and is gone after a fix', async ({ page }) => {
-  await compare(page, '[1]', '[1,\n2 3]')
-  await expect(errorMessage(page)).toHaveCount(1)
-  await expect(errorMessage(page)).toContainText('Right side, line 2, column 2: Expected a comma')
+test('wrong JSON is underlined in its side, and cannot be compared until it is fixed', async ({
+  page,
+}) => {
+  await fill(page, '[1]', '[1,\n2 3]')
   await expect(side(page, 'Right').locator('.squiggly-error')).toBeVisible()
   await expect(side(page, 'Left').locator('.squiggly-error')).toHaveCount(0)
-  await expect(page.locator('.monaco-diff-editor')).toHaveCount(0)
+  await expect(button(page, 'Compare')).toBeDisabled()
+  await expect(button(page, 'Compare')).toHaveAttribute(
+    'title',
+    'Fix the error on line 2 first (right side)',
+  )
+  await expect(errorMessage(page)).toHaveCount(0)
 
   await compare(page, '[1]', '[1]')
-  await expect(errorMessage(page)).toHaveCount(0)
+  await expect(page.locator('.squiggly-error')).toHaveCount(0)
   await expect(status(page)).toHaveText('No differences')
 })
 
@@ -112,8 +117,8 @@ test('text survives switching tools, and never leaves the page or gets stored', 
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(String(error)))
 
-  await compare(page, `["${marker}`, '[]')
-  await expect(errorMessage(page)).toBeVisible()
+  await fill(page, `["${marker}`, '[]')
+  await expect(side(page, 'Left').locator('.squiggly-error')).toBeVisible()
   await compare(page, `{"${marker}":"https://example.com/${marker}"}`, '{}')
   await expect(status(page)).toHaveText(/difference/)
   await page.getByLabel('Ignore array order').check()

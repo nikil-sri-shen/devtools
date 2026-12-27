@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const field = (page: Page, name: string) => page.getByLabel(name, { exact: true })
 const select = (page: Page, name: string) => page.getByRole('combobox', { name, exact: true })
+const underlined = (page: Page) => page.locator('.marked-copy .invalid')
 const errorMessage = (page: Page) => page.locator('.message[role=alert]')
 
 test.use({
@@ -27,11 +28,13 @@ test('Base64: text survives encode then decode', async ({ page }) => {
   await expect(field(page, 'Decoded text')).toHaveValue('नमस्ते 👋')
 
   await field(page, 'Base64 to decode').fill('a*b')
-  await expect(errorMessage(page)).toContainText('"*" at character 2')
+  await expect(field(page, 'Base64 to decode')).toHaveAttribute('title', /"\*" at character 2/)
+  await expect(underlined(page)).toHaveText('*')
+  await expect(errorMessage(page)).toHaveCount(0)
   await expect(field(page, 'Decoded text')).toHaveValue('')
   await expect(button(page, 'Copy')).toBeDisabled()
   await button(page, 'Clear').click()
-  await expect(errorMessage(page)).toHaveCount(0)
+  await expect(underlined(page)).toHaveCount(0)
 })
 
 test('Base64: encodes a file that is not text, and rejects a huge one', async ({ page }) => {
@@ -81,7 +84,20 @@ test('URL: both modes, and a table with repeated parameters', async ({ page }) =
   await expect(page.getByRole('row')).toHaveText(['NameValue', 'id7'])
 
   await field(page, 'Text or URL').fill('100%')
-  await expect(errorMessage(page)).toContainText('"%" at character 4')
+  await expect(field(page, 'Text or URL')).toHaveAttribute('title', /"%" at character 4/)
+  await expect(underlined(page)).toHaveText('%')
+
+  // The underline is a copy of the text on top of it, so it must follow wrapping and scrolling.
+  const input = field(page, 'Text or URL')
+  await input.fill(`${'some words that wrap '.repeat(200)}%`)
+  await input.press('End')
+  await input.evaluate((element) => element.scrollTo(0, element.scrollHeight))
+  await expect(underlined(page)).toBeInViewport()
+  const [box, mark] = [await input.boundingBox(), await underlined(page).boundingBox()]
+  if (!box || !mark) throw new Error('Not on the page')
+  const fromBottom = box.y + box.height - (mark.y + mark.height)
+  expect(fromBottom).toBeGreaterThanOrEqual(0)
+  expect(fromBottom).toBeLessThan(15)
 })
 
 test('Timestamp: shows every zone, and the unit can be overridden', async ({ page }) => {
@@ -110,7 +126,9 @@ test('Timestamp: shows every zone, and the unit can be overridden', async ({ pag
   expect(now).toBeLessThanOrEqual(Date.now())
 
   await field(page, 'Unix time or ISO 8601 date').fill('2026-02-30')
-  await expect(errorMessage(page)).toContainText('does not exist')
+  await expect(field(page, 'Unix time or ISO 8601 date')).toHaveAttribute('title', /does not exist/)
+  await expect(field(page, 'Unix time or ISO 8601 date')).toHaveClass('invalid')
+  await expect(errorMessage(page)).toHaveCount(0)
   await expect(page.getByRole('table')).toHaveCount(0)
 })
 
@@ -133,7 +151,9 @@ test('UUID: generates many, formats and copies them', async ({ page }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(formatted)
 
   await field(page, 'How many').fill('1001')
-  await expect(errorMessage(page)).toContainText('from 1 to 1000')
+  await expect(field(page, 'How many')).toHaveAttribute('title', /from 1 to 1000/)
+  await expect(field(page, 'How many')).toHaveClass('invalid')
+  await expect(errorMessage(page)).toHaveCount(0)
   await expect(button(page, 'Generate')).toBeDisabled()
   await button(page, 'Clear').click()
   await expect(output).toHaveValue('')

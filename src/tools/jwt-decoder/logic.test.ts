@@ -66,7 +66,18 @@ describe('decode', () => {
     [unsigned('{}', '[]'), 'The payload is not a JSON object'],
     [unsigned('{}', ''), 'The payload is not a JSON object'],
   ])('error for %s', (token, message) => {
-    expect(decodeJwt(token)).toEqual({ ok: false, message: expect.stringContaining(message) })
+    expect(decodeJwt(token)).toMatchObject({
+      ok: false,
+      message: expect.stringContaining(message),
+    })
+  })
+
+  test.each([
+    [' Bearer a+\nb.e30.x', 'a+\nb'],
+    ['Bearer e30.a.x', 'a'],
+  ])('gives the place of the error in %j', (token, wrong) => {
+    const result = decodeJwt(token)
+    expect(result.ok || token.slice(result.start, result.end)).toBe(wrong)
   })
 })
 

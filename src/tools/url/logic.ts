@@ -1,13 +1,21 @@
+import type { TextError } from '../../shared/MarkedTextarea'
+
 /** `component` escapes everything special. `full` keeps the characters that give a URL its shape. */
 export type UrlMode = 'component' | 'full'
-export type UrlResult = { ok: true; output: string } | { ok: false; message: string }
+export type UrlResult = { ok: true; output: string } | ({ ok: false } & TextError)
 export type QueryParameter = { name: string; value: string }
 
 export function encodeUrl(input: string, mode: UrlMode): UrlResult {
   try {
     return { ok: true, output: mode === 'full' ? encodeURI(input) : encodeURIComponent(input) }
   } catch {
-    return { ok: false, message: 'The text contains half of a character, such as a broken emoji.' }
+    const start = input.search(/\p{Surrogate}/u)
+    return {
+      ok: false,
+      message: 'The text contains half of a character, such as a broken emoji.',
+      start,
+      end: start + 1,
+    }
   }
 }
 
@@ -18,6 +26,8 @@ export function decodeUrl(input: string, mode: UrlMode): UrlResult {
     return {
       ok: false,
       message: `"${found}" at character ${invalid.index + 1} is not valid. "%" must be followed by two hex digits.`,
+      start: invalid.index,
+      end: invalid.index + found.length,
     }
   }
   try {

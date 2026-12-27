@@ -47,21 +47,27 @@ for (const alg of ['RS256', 'ES256']) {
 
     const keyInput = page.getByLabel(`Public key for ${alg}`)
     await keyInput.fill('nonsense')
-    await expect(errorMessage(page)).toContainText('must be PEM or JWK')
+    await expect(keyInput).toHaveAttribute('title', /must be PEM or JWK/)
+    await expect(keyInput).toHaveClass('invalid')
+    await expect(errorMessage(page)).toHaveCount(0)
     await expect(state(page)).toHaveText('Decoded, not verified')
     await keyInput.fill(await exportSPKI(publicKey))
     await expect(state(page)).toHaveText('Signature valid')
-    await expect(errorMessage(page)).toHaveCount(0)
+    await expect(keyInput).toHaveAttribute('aria-invalid', 'false')
   })
 }
 
-test('alg none is not verified, and bad input shows an error', async ({ page }) => {
+test('alg none is not verified, and bad input is underlined', async ({ page }) => {
   await tokenInput(page).fill(new UnsecuredJWT({ sub: '1' }).encode())
   await expect(state(page)).toContainText('Decoded, not verified')
   await expect(state(page)).toContainText('no signature (alg: none)')
 
   await tokenInput(page).fill('not a token')
-  await expect(errorMessage(page)).toContainText('A JWT has 3 parts')
+  await expect(tokenInput(page)).toHaveAttribute('title', /A JWT has 3 parts/)
+  await expect(tokenInput(page)).toHaveClass('invalid')
+  await tokenInput(page).fill('Bearer e30.a.')
+  await expect(page.locator('.marked-copy .invalid')).toHaveText('a')
+  await expect(errorMessage(page)).toHaveCount(0)
   await expect(state(page)).toHaveCount(0)
 })
 

@@ -3,6 +3,7 @@ import { CopyButton } from '../../shared/CopyButton'
 import { ErrorMessage } from '../../shared/ErrorMessage'
 import { FileButton } from '../../shared/FileButton'
 import { downloadText } from '../../shared/files'
+import { MarkedTextarea } from '../../shared/MarkedTextarea'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { useToolState } from '../../shared/toolState'
 import { decodeText, encodeBytes, encodeText, type DecodeResult } from './logic'
@@ -102,7 +103,6 @@ export default function Base64Page() {
       </div>
 
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
-      {!result.ok && <ErrorMessage>{result.message}</ErrorMessage>}
 
       <div className="panes">
         <section aria-label="Input">
@@ -114,11 +114,10 @@ export default function Base64Page() {
               </span>
             )}
           </div>
-          <textarea
+          <MarkedTextarea
             aria-label={mode === 'encode' ? 'Text to encode' : 'Base64 to decode'}
             rows={14}
-            autoComplete="off"
-            spellCheck={false}
+            error={result.ok ? undefined : result}
             value={text}
             onChange={(event) => replaceInput(event.target.value)}
           />

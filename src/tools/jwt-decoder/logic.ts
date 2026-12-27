@@ -1,5 +1,6 @@
 import { compactVerify, errors, importJWK, importSPKI, importX509, type JWK } from 'jose'
 import { parseJson, printJson } from '../../shared/json'
+import type { TextError } from '../../shared/MarkedTextarea'
 
 export type DecodedJwt = {
   ok: true
@@ -14,7 +15,7 @@ export type DecodedJwt = {
   claims: TimeClaim[]
 }
 
-export type DecodeResult = DecodedJwt | { ok: false; message: string }
+export type DecodeResult = DecodedJwt | ({ ok: false } & TextError)
 
 /** `seconds` is undefined when the value is not a usable time. */
 export type TimeClaim = { name: 'iat' | 'nbf' | 'exp'; value: unknown; seconds: number | undefined }
@@ -46,9 +47,15 @@ export function decodeJwt(input: string): DecodeResult {
   }
 
   const header = readPart('header', parts[0] ?? '')
-  if (!header.ok) return header
+  const firstDot = input.indexOf('.')
+  if (!header.ok) {
+    const start = /^\s*(?:bearer\s+)?/i.exec(input)?.[0].length
+    return { ...header, start, end: firstDot }
+  }
   const payload = readPart('payload', parts[1] ?? '')
-  if (!payload.ok) return payload
+  if (!payload.ok) {
+    return { ...payload, start: firstDot + 1, end: input.indexOf('.', firstDot + 1) }
+  }
 
   const { alg } = header.value
   return {

@@ -70,11 +70,6 @@ export default function JsonViewerPage() {
       </div>
 
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
-      {!result.ok && (
-        <ErrorMessage>
-          Line {result.line}, column {result.column}: {result.message}
-        </ErrorMessage>
-      )}
       {result.ok && result.duplicate && (
         <ErrorMessage kind="warning">
           Key &quot;{result.duplicate.key}&quot; is repeated on line {result.duplicate.line}. All
@@ -92,7 +87,7 @@ export default function JsonViewerPage() {
             language="json"
             value={input}
             onChange={setInput}
-            marker={!result.ok && source === input ? result : undefined}
+            marker={result.ok ? undefined : result}
           />
         </section>
         <section aria-label="Tree">

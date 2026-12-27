@@ -106,7 +106,8 @@ describe('errors', () => {
   test.each([
     ['missing comma', '{\n  "a": 1\n  "b": 2\n}', 2, 9, 'Expected a comma after this value'],
     ['missing comma, CRLF', '{\r\n  "a": 1\r\n  "b": 2\r\n}', 2, 9, 'Expected a comma'],
-    ['trailing comma', '{\n  "a": 1,\n}', 3, 1, 'Quoted object key expected'],
+    ['trailing comma', '{\n  "a": 1,\n}', 2, 9, 'Remove this comma'],
+    ['trailing comma in an array', '[1, ]', 1, 3, 'Remove this comma'],
     ['end of input', '{\n  "a":', 2, 7, "Object value expected after ':'"],
     ['line break in a string', '["a\nb"]', 1, 4, String.raw`Invalid character '\n'`],
     ['single quotes', "{'a':1}", 1, 2, 'Quoted object key expected'],

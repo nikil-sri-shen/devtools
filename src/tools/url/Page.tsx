@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { CopyButton } from '../../shared/CopyButton'
 import { ErrorMessage } from '../../shared/ErrorMessage'
 import { downloadText } from '../../shared/files'
+import { MarkedTextarea } from '../../shared/MarkedTextarea'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { useToolState } from '../../shared/toolState'
 import { decodeUrl, encodeUrl, queryParameters, type UrlMode } from './logic'
@@ -68,18 +69,16 @@ export default function UrlPage() {
       </div>
 
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
-      {!result.ok && <ErrorMessage>{result.message}</ErrorMessage>}
 
       <div className="panes">
         <section aria-label="Input">
           <div className="pane-header">
             <h2>Input</h2>
           </div>
-          <textarea
+          <MarkedTextarea
             aria-label="Text or URL"
             rows={8}
-            autoComplete="off"
-            spellCheck={false}
+            error={result.ok ? undefined : result}
             value={input}
             onChange={(event) => replaceInput(event.target.value)}
           />

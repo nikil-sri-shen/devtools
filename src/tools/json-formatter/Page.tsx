@@ -6,10 +6,13 @@ import { downloadText } from '../../shared/files'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { indents, readPreferences, savePreferences, type Indent } from '../../shared/preferences'
 import { useToolState } from '../../shared/toolState'
+import { createJsonCheck, fixFirst, useJsonError } from '../../shared/useJsonError'
 import { formatJson, type FormatOptions, type FormatResult } from './logic'
 
 /** `text` is what the editor had after the run. The result is about that text only. */
 type Run = { text: string; result: FormatResult }
+
+const checkJson = createJsonCheck()
 
 const SAMPLE =
   '{"id":12345678901234567890,"name":"Alice","active":true,"tags":["admin","beta"],"address":{"city":"CyberSpaces","pin":"0123456"}}'
@@ -24,6 +27,9 @@ export default function JsonFormatterPage() {
   const [fileError, setFileError] = useState('')
 
   const result = run?.text === text ? run.result : undefined
+  const typingError = useJsonError(checkJson, text)
+  // The run has an error when Format was faster than the check.
+  const error = typingError ?? (result?.ok === false ? result : undefined)
 
   function start(options: FormatOptions) {
     const result = formatJson(text, options)
@@ -41,10 +47,20 @@ export default function JsonFormatterPage() {
   return (
     <>
       <div className="toolbar">
-        <button type="button" onClick={() => start({ indent, sortKeys })}>
+        <button
+          type="button"
+          disabled={!!error}
+          title={fixFirst(error)}
+          onClick={() => start({ indent, sortKeys })}
+        >
           Format
         </button>
-        <button type="button" onClick={() => start({ indent: 'none', sortKeys })}>
+        <button
+          type="button"
+          disabled={!!error}
+          title={fixFirst(error)}
+          onClick={() => start({ indent: 'none', sortKeys })}
+        >
           Minify
         </button>
         <label>
@@ -95,11 +111,6 @@ export default function JsonFormatterPage() {
       </div>
 
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
-      {result && !result.ok && (
-        <ErrorMessage>
-          Line {result.line}, column {result.column}: {result.message}
-        </ErrorMessage>
-      )}
       {result?.ok && result.duplicate && (
         <ErrorMessage kind="warning">
           Key &quot;{result.duplicate.key}&quot; is repeated on line {result.duplicate.line}. All
@@ -108,13 +119,7 @@ export default function JsonFormatterPage() {
       )}
 
       <section aria-label="JSON">
-        <Editor
-          label="JSON"
-          language="json"
-          value={text}
-          onChange={setText}
-          marker={result && !result.ok ? result : undefined}
-        />
+        <Editor label="JSON" language="json" value={text} onChange={setText} marker={error} />
       </section>
     </>
   )

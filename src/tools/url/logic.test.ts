@@ -55,3 +55,9 @@ test.each(['', 'hello', 'x = 1', 'https://example.com/a=b', 'https://example.com
     expect(queryParameters(input)).toEqual([])
   },
 )
+
+test('gives the place of an error', () => {
+  expect(decodeUrl('a%2Fb%zzc', 'component')).toMatchObject({ ok: false, start: 5, end: 8 })
+  expect(decodeUrl('100%', 'component')).toMatchObject({ ok: false, start: 3, end: 4 })
+  expect(encodeUrl('👋\ud83d', 'component')).toMatchObject({ ok: false, start: 2, end: 3 })
+})

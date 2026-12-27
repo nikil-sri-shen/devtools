@@ -1,5 +1,4 @@
 import { CopyButton } from '../../shared/CopyButton'
-import { ErrorMessage } from '../../shared/ErrorMessage'
 import { useToolState } from '../../shared/toolState'
 import { formatTime, parseTimestamp, units, type Unit } from './logic'
 
@@ -15,6 +14,7 @@ export default function TimestampPage() {
   const [input, setInput] = useToolState('timestamp:input', '')
   const [unit, setUnit] = useToolState<Unit>('timestamp:unit', 'auto')
   const result = input.trim() === '' ? undefined : parseTimestamp(input, unit)
+  const error = result?.ok === false ? result.message : undefined
 
   return (
     <>
@@ -57,6 +57,9 @@ export default function TimestampPage() {
         <input
           id="timestamp-input"
           type="text"
+          className={error && 'invalid'}
+          aria-invalid={error !== undefined}
+          title={error}
           autoComplete="off"
           spellCheck={false}
           value={input}
@@ -64,7 +67,6 @@ export default function TimestampPage() {
         />
       </div>
 
-      {result?.ok === false && <ErrorMessage>{result.message}</ErrorMessage>}
       {result?.ok && (
         <>
           <p role="status">Read as {result.readAs}</p>

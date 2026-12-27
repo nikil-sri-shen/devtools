@@ -71,26 +71,59 @@ test('a long text is shown from its start after Format', async ({ page }) => {
   await expect(editor(page).getByText('"item 0"')).toBeInViewport()
 })
 
-test('an error shows its place and keeps the text, until the text changes', async ({ page }) => {
+test('wrong JSON is underlined while typing, and cannot be formatted until it is fixed', async ({
+  page,
+}) => {
+  const underline = editor(page).locator('.squiggly-error')
   await editor(page).locator('.view-lines').click()
   await page.keyboard.type('[1 2')
-  await button(page, 'Format').click()
-  await expect(errorMessage(page)).toContainText(
-    'Line 1, column 3: Expected a comma after this value',
-  )
-  await expect(editor(page).locator('.squiggly-error')).toBeVisible()
-  expect(await downloadOutput(page)).toContain('[1 2')
+  await expect(underline).toBeVisible()
+  await expect(button(page, 'Format')).toBeDisabled()
+  await expect(button(page, 'Minify')).toBeDisabled()
+  await expect(button(page, 'Format')).toHaveAttribute('title', 'Fix the error on line 1 first')
+  await expect(errorMessage(page)).toHaveCount(0)
 
-  await editor(page).locator('.view-lines').click()
-  await page.keyboard.type(' ')
-  await expect(errorMessage(page)).toBeHidden()
-  await expect(editor(page).locator('.squiggly-error')).toHaveCount(0)
+  await page.keyboard.press('Backspace')
+  await page.keyboard.type(', 2')
+  await expect(underline).toBeVisible()
+  await page.keyboard.type(']')
+  await expect(underline).toHaveCount(0)
+  await button(page, 'Format').click()
+  await expect(editor(page).locator('.view-line')).toHaveCount(4)
 
   await button(page, 'Clear').click()
-  await expect(editor(page).locator('.view-lines')).toHaveText('')
-  await button(page, 'Format').click()
-  await expect(errorMessage(page)).toBeHidden()
+  await expect(button(page, 'Format')).toBeEnabled()
   await expect(button(page, 'Copy')).toBeDisabled()
+})
+
+test('a comma after the last field is underlined, and pointing at it shows why', async ({
+  page,
+}) => {
+  await openFile(page, '{\n  "a": 1,\n}')
+  const underline = editor(page).locator('.squiggly-error')
+  await expect(underline).toBeVisible()
+  const line = await editor(page).locator('.view-line', { hasText: '"a"' }).boundingBox()
+  const place = await underline.boundingBox()
+  expect(Math.abs((place?.y ?? 0) - (line?.y ?? 0))).toBeLessThan(5)
+  await underline.hover({ force: true }) // The text is drawn on top of it.
+  await expect(page.getByText('Remove this comma')).toBeVisible()
+})
+
+test('an error at the end of the text is underlined, without moving the view of someone typing', async ({
+  page,
+}) => {
+  await openFile(page, `[${'\n1,'.repeat(300)}\n1]`)
+  await expect(editor(page)).toContainText('1,')
+  await editor(page).locator('.view-lines').click()
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home')
+  await page.keyboard.type('[')
+  await expect(button(page, 'Format')).toBeDisabled()
+  await expect(editor(page).locator('.view-line', { hasText: /^\[\[$/ })).toBeInViewport()
+
+  // Another tool and back: nobody is typing now, so the error is shown.
+  await page.getByRole('link', { name: 'UUID generator' }).click()
+  await page.getByRole('link', { name: 'JSON formatter' }).click()
+  await expect(editor(page).locator('.squiggly-error')).toBeInViewport()
 })
 
 test('warns about repeated keys', async ({ page }) => {
@@ -161,8 +194,7 @@ test('tool input never leaves the page or gets stored', async ({ page }) => {
   await editor(page).locator('.view-lines').click()
   await page.keyboard.type(`["${marker}`)
   await expect(editor(page)).toContainText(marker)
-  await button(page, 'Format').click()
-  await expect(errorMessage(page)).toBeVisible()
+  await expect(editor(page).locator('.squiggly-error')).toBeVisible()
   await openFile(page, `{"${marker}":"https://example.com/${marker}"}`)
   await expect(editor(page)).toContainText('example.com')
   await button(page, 'Format').click()

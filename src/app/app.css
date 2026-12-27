@@ -238,6 +238,44 @@ main h1 {
   border-color: light-dark(#b00020, #ff8a80);
 }
 
+.invalid {
+  text-decoration: underline wavy light-dark(#e51400, #f14c4c);
+  text-decoration-skip-ink: none;
+}
+
+/* An empty box has no text to underline. */
+:is(input, textarea).invalid {
+  border-color: light-dark(#e51400, #f14c4c);
+}
+
+.marked {
+  position: relative;
+}
+
+/* The copy must wrap its text at the same places as the text box. */
+.marked textarea {
+  resize: vertical;
+  scrollbar-gutter: stable;
+  border-width: 1px;
+}
+
+.marked-copy {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  border: 1px solid transparent;
+  color: transparent;
+  pointer-events: none;
+}
+
+.marked-copy > div {
+  padding: 8px;
+  font: 0.85rem monospace;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
 .field {
   display: block;
   margin-bottom: 12px;

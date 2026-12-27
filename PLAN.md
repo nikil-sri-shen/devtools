@@ -49,13 +49,14 @@ Adding a tool = one new folder + one line in `registry.ts`. The sidebar, search 
 - Open file and Download, where the tool works on text
 - Bad input shows a clear message, never a blank page or a crash
 - Empty input shows an empty output, not an error
+- Wrong input is underlined in red while typing, and pointing at it shows why. There is no error message above it. Only problems without a place in the text, such as a file that cannot be read, show a message
 
 ## Tools
 
 ### 1. JSON formatter `/json-formatter`
 - One editor: Format and Minify replace its text, and undo brings the old text back
 - Format (2 spaces, 4 spaces, tab), minify, sort keys
-- Invalid JSON: show line and column
+- Invalid JSON is underlined while typing, and Format and Minify are off until it is fixed
 - Done when: `{"id":12345678901234567890}` keeps every digit; a missing comma reports the right line
 
 ### 2. JSON viewer `/json-viewer`
@@ -71,7 +72,7 @@ Adding a tool = one new folder + one line in `registry.ts`. The sidebar, search 
 - Method: parse both, normalise both, then show in the same diff view as Text compare
 - Always ignores formatting and key order
 - Options: ignore array order, ignore fields by name (e.g. `timestamp, requestId`)
-- An error names which side is invalid
+- Invalid JSON is underlined in its side while typing, and Compare is off until it is fixed
 - Done when: same data with different key order and spacing shows "No differences"
 
 ### 5. JWT decoder `/jwt-decoder`

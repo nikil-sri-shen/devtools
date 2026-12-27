@@ -71,7 +71,13 @@ export function Editor({
       monaco.editor.setModelMarkers(model, 'tool', [])
       return
     }
-    const { message, line, column } = marker
+    const { message } = marker
+    let { line, column } = marker
+    if (column >= model.getLineMaxColumn(line)) {
+      // There is nothing to underline here, so underline the last character before it.
+      while (line > 1 && model.getLineLastNonWhitespaceColumn(line) === 0) line--
+      column = Math.max(1, model.getLineLastNonWhitespaceColumn(line) - 1)
+    }
     monaco.editor.setModelMarkers(model, 'tool', [
       {
         message,
@@ -82,7 +88,10 @@ export function Editor({
         endColumn: column + 1,
       },
     ])
-    editor.revealPositionInCenterIfOutsideViewport({ lineNumber: line, column })
+    // Never moves the view while someone types. The scrollbar shows where the error is.
+    if (!editor.hasTextFocus()) {
+      editor.revealPositionInCenterIfOutsideViewport({ lineNumber: line, column })
+    }
   }, [marker, label, language, readOnly])
 
   return <div ref={container} className="editor" />

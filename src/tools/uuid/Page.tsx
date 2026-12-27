@@ -1,5 +1,4 @@
 import { CopyButton } from '../../shared/CopyButton'
-import { ErrorMessage } from '../../shared/ErrorMessage'
 import { downloadText } from '../../shared/files'
 import { useToolState } from '../../shared/toolState'
 import { formatUuid, generateUuids, MAX_COUNT, readCount } from './logic'
@@ -11,6 +10,7 @@ export default function UuidPage() {
   const [hyphens, setHyphens] = useToolState('uuid:hyphens', true)
 
   const count = readCount(countText)
+  const error = count === undefined ? `Enter a whole number from 1 to ${MAX_COUNT}.` : undefined
   const output = uuids.map((uuid) => formatUuid(uuid, { uppercase, hyphens })).join('\n')
 
   return (
@@ -29,11 +29,14 @@ export default function UuidPage() {
             type="number"
             min={1}
             max={MAX_COUNT}
+            className={error && 'invalid'}
+            aria-invalid={error !== undefined}
+            title={error}
             value={countText}
             onChange={(event) => setCountText(event.target.value)}
           />
         </label>
-        <button type="submit" disabled={count === undefined}>
+        <button type="submit" disabled={count === undefined} title={error}>
           Generate
         </button>
         <label>
@@ -56,10 +59,6 @@ export default function UuidPage() {
           Clear
         </button>
       </form>
-
-      {count === undefined && (
-        <ErrorMessage>Enter a whole number from 1 to {MAX_COUNT}.</ErrorMessage>
-      )}
 
       <section aria-label="Output">
         <div className="pane-header">

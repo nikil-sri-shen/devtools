@@ -7,8 +7,12 @@ import { downloadText } from '../../shared/files'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { readPreferences, savePreferences } from '../../shared/preferences'
 import { useToolState } from '../../shared/toolState'
+import { createJsonCheck, fixFirst, useJsonError } from '../../shared/useJsonError'
 import { parseFieldNames, type Side } from './logic'
 import { useComparison } from './useComparison'
+
+const checkLeft = createJsonCheck()
+const checkRight = createJsonCheck()
 
 const SAMPLE_LEFT = `{
   "requestId": "a-101",
@@ -50,7 +54,11 @@ export default function JsonComparePage() {
   )
   const { finished, running } = useComparison(request)
   const result = finished?.result.ok ? finished.result.data : undefined
-  const errors = result && !result.ok ? result.errors : []
+  const runErrors = result && !result.ok ? result.errors : []
+  const typingErrors = {
+    Left: useJsonError(checkLeft, left),
+    Right: useJsonError(checkRight, right),
+  }
   const inputChanged = run !== null && (run.left !== left || run.right !== right)
 
   function changeOptions(changes: Partial<typeof options>) {
@@ -74,16 +82,28 @@ export default function JsonComparePage() {
     setRun(null)
   }
 
-  const sides: { name: Side; text: string; setText: (text: string) => void; ran?: string }[] = [
-    { name: 'Left', text: left, setText: setLeft, ran: finished?.request.left },
-    { name: 'Right', text: right, setText: setRight, ran: finished?.request.right },
+  /** The run has an error when Compare was faster than the check. */
+  function errorOf(name: Side, text: string, ran: string | undefined) {
+    const runError = ran === text ? runErrors.find(({ side }) => side === name) : undefined
+    return typingErrors[name] ?? runError
+  }
+
+  const leftError = errorOf('Left', left, finished?.request.left)
+  const rightError = errorOf('Right', right, finished?.request.right)
+  const sides = [
+    { name: 'Left', text: left, setText: setLeft, error: leftError },
+    { name: 'Right', text: right, setText: setRight, error: rightError },
   ]
+  const wrongSide = leftError ? 'left' : 'right'
+  const firstError = leftError ?? rightError
 
   return (
     <div className="json-compare">
       <div className="toolbar">
         <button
           type="button"
+          disabled={!!firstError}
+          title={firstError && `${fixFirst(firstError)} (${wrongSide} side)`}
           onClick={() => {
             setFileError('')
             setRun({ left, right })
@@ -123,11 +143,6 @@ export default function JsonComparePage() {
 
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
       {finished?.result.ok === false && <ErrorMessage>Could not compare these texts.</ErrorMessage>}
-      {errors.map(({ side, line, column, message }) => (
-        <ErrorMessage key={side}>
-          {side} side, line {line}, column {column}: {message}
-        </ErrorMessage>
-      ))}
       {result?.ok &&
         result.duplicates.map(({ side, key, line }) => (
           <ErrorMessage key={side} kind="warning">
@@ -137,7 +152,7 @@ export default function JsonComparePage() {
         ))}
 
       <div className="panes">
-        {sides.map(({ name, text, setText, ran }) => (
+        {sides.map(({ name, text, setText, error }) => (
           <section key={name} aria-label={name}>
             <div className="pane-header">
               <h2>{name}</h2>
@@ -163,7 +178,7 @@ export default function JsonComparePage() {
               language="json"
               value={text}
               onChange={setText}
-              marker={ran === text ? errors.find(({ side }) => side === name) : undefined}
+              marker={error}
             />
           </section>
         ))}

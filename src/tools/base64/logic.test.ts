@@ -40,7 +40,19 @@ test.each([
   ['YQ==YQ==', 'after the "=" padding'],
   ['//4A', 'not UTF-8 text'],
 ])('explains why %j cannot be decoded', (input, message) => {
-  expect(decodeText(input)).toEqual({ ok: false, message: expect.stringContaining(message) })
+  expect(decodeText(input)).toMatchObject({
+    ok: false,
+    message: expect.stringContaining(message),
+  })
+})
+
+test.each([
+  ['aGVs*G8=', '*'],
+  ['aGV👋', '👋'],
+  ['YQ= =\nYQ==', 'YQ=='],
+])('gives the place of the error in %j', (input, wrong) => {
+  const result = decodeText(input)
+  expect(result.ok || input.slice(result.start, result.end)).toBe(wrong)
 })
 
 test('many "=" signs do not freeze the page', () => {

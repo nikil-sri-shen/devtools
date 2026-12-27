@@ -78,10 +78,11 @@ test('the mouse and the keyboard open, close and select', async ({ page }) => {
 
 test('bad JSON shows its place, and repeated keys show a warning', async ({ page }) => {
   await openFile(page, '{"a":1\n"b":2}')
-  await expect(errorMessage(page)).toContainText('Line 1, column 7')
+  await expect(page.locator('.squiggly-error')).toBeVisible()
+  await expect(errorMessage(page)).toHaveCount(0)
   await expect(tree(page)).toHaveCount(0)
   await openFile(page, '{"a":1,"a":2}')
-  await expect(errorMessage(page)).toHaveCount(0)
+  await expect(page.locator('.squiggly-error')).toHaveCount(0)
   await expect(page.getByText('Key "a" is repeated on line 1')).toBeVisible()
   await expect(rows(page)).toHaveCount(3)
   await button(page, 'Clear').click()

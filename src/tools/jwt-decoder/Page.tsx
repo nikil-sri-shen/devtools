@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CopyButton } from '../../shared/CopyButton'
-import { ErrorMessage } from '../../shared/ErrorMessage'
+import { MarkedTextarea } from '../../shared/MarkedTextarea'
 import { useToolState } from '../../shared/toolState'
 import {
   decodeJwt,
@@ -47,6 +47,9 @@ export default function JwtDecoderPage() {
   const kind = keyKind(algorithm)
   const key = kind === 'secret' ? secret : kind === 'public' ? publicKey : ''
   const verification = useVerification(decoded?.ok ? decoded : undefined, key)
+  const problem = verification.state === 'unverified' ? verification.message : undefined
+  // With "crit" the token cannot be checked here, whatever the key is.
+  const keyError = problem && decoded?.ok && !decoded.hasCritical ? { message: problem } : undefined
 
   return (
     <div className="jwt-decoder">
@@ -74,17 +77,14 @@ export default function JwtDecoderPage() {
 
       <div className="field">
         <label htmlFor="jwt-token">Token</label>
-        <textarea
+        <MarkedTextarea
           id="jwt-token"
           rows={5}
-          autoComplete="off"
-          spellCheck={false}
+          error={decoded?.ok === false ? decoded : undefined}
           value={token}
           onChange={(event) => setToken(event.target.value)}
         />
       </div>
-
-      {decoded?.ok === false && <ErrorMessage>{decoded.message}</ErrorMessage>}
 
       {decoded?.ok && (
         <>
@@ -94,6 +94,9 @@ export default function JwtDecoderPage() {
               <input
                 id="jwt-secret"
                 type="text"
+                className={keyError && 'invalid'}
+                aria-invalid={keyError !== undefined}
+                title={keyError?.message}
                 autoComplete="off"
                 spellCheck={false}
                 value={secret}
@@ -104,11 +107,10 @@ export default function JwtDecoderPage() {
           {kind === 'public' && (
             <div className="field">
               <label htmlFor="jwt-public-key">Public key for {algorithm} (PEM or JWK)</label>
-              <textarea
+              <MarkedTextarea
                 id="jwt-public-key"
                 rows={5}
-                autoComplete="off"
-                spellCheck={false}
+                error={keyError}
                 value={publicKey}
                 onChange={(event) => setPublicKey(event.target.value)}
               />
@@ -118,10 +120,8 @@ export default function JwtDecoderPage() {
           <p className={`message signature-${verification.state}`} role="status">
             <strong>{stateLabels[verification.state]}</strong>
             {kind === undefined && <> {cannotVerify(algorithm)}</>}
+            {!keyError && problem && <> {problem}</>}
           </p>
-          {verification.state === 'unverified' && verification.message && (
-            <ErrorMessage>{verification.message}</ErrorMessage>
-          )}
 
           <Times claims={decoded.claims} />
 

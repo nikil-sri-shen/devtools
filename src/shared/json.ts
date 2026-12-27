@@ -62,6 +62,12 @@ function describeError(text: string, fullMessage: string): ParsedJson {
     position = text.slice(0, position).trimEnd().length
     message = message.replace("Comma ',' expected after value", 'Expected a comma after this value')
   }
+  const before = text.slice(0, position).trimEnd()
+  if (/[}\]]/.test(text.charAt(position)) && before.endsWith(',')) {
+    // The parser stops at the bracket, but the comma before it is what is wrong.
+    position = before.length - 1
+    message = 'Remove this comma, because nothing comes after it'
+  }
   // Show a line break or tab as \n or \t.
   message = message.replace(/\p{Cc}/gu, (char) => JSON.stringify(char).slice(1, -1))
   return { ok: false, message, ...locate(text, position) }
