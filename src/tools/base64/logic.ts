@@ -28,7 +28,10 @@ export function decodeText(input: string): DecodeResult {
   }
 
   const compact = input.replace(/\s+/g, '')
-  const data = compact.replace(/=+$/, '')
+  // Not /=+$/, which takes minutes when there are many "=" before another character.
+  let end = compact.length
+  while (compact[end - 1] === '=') end--
+  const data = compact.slice(0, end)
   if (data.includes('=')) {
     return {
       ok: false,

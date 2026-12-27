@@ -42,3 +42,10 @@ test.each([
 ])('explains why %j cannot be decoded', (input, message) => {
   expect(decodeText(input)).toEqual({ ok: false, message: expect.stringContaining(message) })
 })
+
+test('many "=" signs do not freeze the page', () => {
+  const start = performance.now()
+  expect(decodeText('='.repeat(1_000_000) + 'a').ok).toBe(false)
+  expect(decodeText('a' + '='.repeat(1_000_000)).ok).toBe(false)
+  expect(performance.now() - start).toBeLessThan(1000)
+})

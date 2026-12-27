@@ -5,3 +5,9 @@ playwright-report
 *.local
 *.log
 .DS_Store
+
+# Secrets
+.env*
+!.env.example
+*.pem
+*.key
