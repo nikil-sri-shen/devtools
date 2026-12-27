@@ -92,11 +92,20 @@ test('nothing is requested from another origin', async ({ page, baseURL }) => {
 })
 
 test('the editor is loaded only by tools that use it', async ({ page }) => {
-  const scripts: string[] = []
-  page.on('request', (request) => scripts.push(request.url()))
-  await page.goto('/uuid', { waitUntil: 'networkidle' })
-  expect(scripts.filter((url) => url.includes('/assets/Page-'))).toEqual([])
+  // Compares sizes, because the build can put the editor in a file with any name.
+  const scriptBytes = () =>
+    page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .filter(({ name }) => name.endsWith('.js'))
+        .reduce((sum, entry) => sum + (entry as PerformanceResourceTiming).decodedBodySize, 0),
+    )
+  for (const path of ['/base64', '/url', '/jwt-decoder', '/timestamp', '/uuid']) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    expect(await scriptBytes(), path).toBeGreaterThan(0)
+    expect(await scriptBytes(), path).toBeLessThan(1_000_000)
+  }
   await page.getByRole('link', { name: 'JSON formatter' }).click()
   await expect(page.locator('.monaco-editor').first()).toBeVisible()
-  expect(scripts.filter((url) => url.includes('/assets/Page-'))).not.toEqual([])
+  expect(await scriptBytes()).toBeGreaterThan(1_000_000)
 })

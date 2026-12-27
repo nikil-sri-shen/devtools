@@ -54,7 +54,7 @@ export const tools: Tool[] = [
     path: '/base64',
     category: 'Encoding',
     keywords: ['base64 encode', 'base64 decode', 'file to base64'],
-    page: NotBuilt,
+    page: lazy(() => import('./base64/Page')),
   },
   {
     id: 'url',
@@ -62,7 +62,7 @@ export const tools: Tool[] = [
     path: '/url',
     category: 'Encoding',
     keywords: ['url decode', 'percent encoding', 'query parameters'],
-    page: NotBuilt,
+    page: lazy(() => import('./url/Page')),
   },
   {
     id: 'jwt-decoder',
@@ -78,7 +78,7 @@ export const tools: Tool[] = [
     path: '/timestamp',
     category: 'Time and IDs',
     keywords: ['unix time', 'epoch', 'date', 'iso 8601', 'utc', 'ist'],
-    page: NotBuilt,
+    page: lazy(() => import('./timestamp/Page')),
   },
   {
     id: 'uuid',
@@ -86,6 +86,6 @@ export const tools: Tool[] = [
     path: '/uuid',
     category: 'Time and IDs',
     keywords: ['generate uuid', 'guid', 'v4', 'random id'],
-    page: NotBuilt,
+    page: lazy(() => import('./uuid/Page')),
   },
 ]

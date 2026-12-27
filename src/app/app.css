@@ -206,7 +206,9 @@ main h1 {
   margin-bottom: 12px;
 }
 
-.field :is(input, textarea) {
+.field :is(input, textarea),
+.panes textarea,
+textarea.output {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -224,6 +226,11 @@ main h1 {
   padding: 8px;
   overflow: auto;
   border: 1px solid GrayText;
+}
+
+.exact-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .table-scroll {

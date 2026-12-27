@@ -11,7 +11,7 @@ import { formatJson, type FormatOptions, type FormatResult } from './logic'
 type Run = { input: string; options: FormatOptions; result: FormatResult }
 
 const SAMPLE =
-  '{"id":12345678901234567890,"name":"Asha","active":true,"tags":["admin","beta"],"address":{"city":"Chennai","pin":"600001"}}'
+  '{"id":12345678901234567890,"name":"Alice","active":true,"tags":["admin","beta"],"address":{"city":"CyberSpaces","pin":"0123456"}}'
 
 const indentLabels: Record<Indent, string> = { 2: '2 spaces', 4: '4 spaces', tab: 'Tab' }
 

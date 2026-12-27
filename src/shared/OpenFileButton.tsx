@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { FileButton } from './FileButton'
 import { readTextFile } from './files'
 
 type Props = {
@@ -8,8 +8,6 @@ type Props = {
 }
 
 export function OpenFileButton({ accept, onOpen, onError }: Props) {
-  const input = useRef<HTMLInputElement>(null)
-
   async function open(file: File) {
     try {
       onOpen(await readTextFile(file))
@@ -18,23 +16,5 @@ export function OpenFileButton({ accept, onOpen, onError }: Props) {
     }
   }
 
-  return (
-    <>
-      <button type="button" onClick={() => input.current?.click()}>
-        Open file
-      </button>
-      <input
-        ref={input}
-        type="file"
-        hidden
-        accept={accept}
-        onChange={(event) => {
-          const file = event.target.files?.[0]
-          // Lets the same file be opened again.
-          event.target.value = ''
-          if (file) void open(file)
-        }}
-      />
-    </>
-  )
+  return <FileButton label="Open file" accept={accept} onFile={(file) => void open(file)} />
 }

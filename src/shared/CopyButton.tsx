@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 
-export function CopyButton({ text }: { text: string }) {
+type Props = { text: string; label?: string }
+
+export function CopyButton({ text, label = 'Copy' }: Props) {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function CopyButton({ text }: { text: string }) {
   return (
     <>
       <button type="button" disabled={!text} onClick={() => void copy()}>
-        Copy
+        {label}
       </button>
       <span role="status">{message}</span>
     </>

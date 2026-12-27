@@ -52,7 +52,7 @@ test('format, minify and sort, with a note when the output is out of date', asyn
 test('typed input works, and an error shows its place and clears the output', async ({ page }) => {
   await button(page, 'Load sample').click()
   await button(page, 'Format').click()
-  await expect(output(page)).toContainText('Chennai')
+  await expect(output(page)).toContainText('CyberSpaces')
 
   await input(page).locator('.view-lines').click()
   await page.keyboard.press('ControlOrMeta+a')
@@ -62,7 +62,7 @@ test('typed input works, and an error shows its place and clears the output', as
     'Line 1, column 3: Expected a comma after this value',
   )
   await expect(input(page).locator('.squiggly-error')).toBeVisible()
-  await expect(output(page)).not.toContainText('Chennai')
+  await expect(output(page)).not.toContainText('CyberSpaces')
   await expect(button(page, 'Copy')).toBeDisabled()
 
   await button(page, 'Clear').click()
@@ -108,7 +108,7 @@ test('text survives switching tools, and only preferences survive a refresh', as
   await button(page, 'Format').click()
 
   await page.getByRole('link', { name: 'Base64' }).click()
-  await expect(page.getByText('Not built yet.')).toBeVisible()
+  await expect(page.getByLabel('Text to encode')).toBeVisible()
   await page.getByRole('link', { name: 'JSON formatter' }).click()
   await expect(input(page)).toContainText('keep me')
   await expect(output(page)).toContainText('keep me')
