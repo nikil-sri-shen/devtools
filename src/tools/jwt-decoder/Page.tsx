@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CopyButton } from '../../shared/CopyButton'
 import { ErrorMessage } from '../../shared/ErrorMessage'
-import { OpenInMenu } from '../../shared/OpenInMenu'
 import { useToolState } from '../../shared/toolState'
 import {
   decodeJwt,
@@ -135,7 +134,6 @@ export default function JwtDecoderPage() {
                 <div className="pane-header">
                   <h2>{name}</h2>
                   <CopyButton text={text} />
-                  <OpenInMenu label={`Open ${name.toLowerCase()} in`} text={text} />
                 </div>
                 <pre>{text}</pre>
               </section>

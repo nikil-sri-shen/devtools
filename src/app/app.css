@@ -152,7 +152,7 @@ main h1 {
 }
 
 .toolbar :is(button, select, input),
-.pane-header :is(button, input, select) {
+.pane-header :is(button, input) {
   font: inherit;
 }
 

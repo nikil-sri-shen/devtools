@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { CopyButton } from '../../shared/CopyButton'
 import { Editor } from '../../shared/Editor'
 import { ErrorMessage } from '../../shared/ErrorMessage'
-import { OpenInMenu } from '../../shared/OpenInMenu'
 import { downloadText } from '../../shared/files'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { indents, readPreferences, savePreferences, type Indent } from '../../shared/preferences'
@@ -129,7 +128,6 @@ export default function JsonFormatterPage() {
           <div className="pane-header">
             <h2>Output</h2>
             <CopyButton text={output} />
-            <OpenInMenu text={output} />
             <button
               type="button"
               disabled={!output}

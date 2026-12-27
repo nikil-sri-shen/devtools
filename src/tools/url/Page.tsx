@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CopyButton } from '../../shared/CopyButton'
 import { ErrorMessage } from '../../shared/ErrorMessage'
-import { OpenInMenu } from '../../shared/OpenInMenu'
 import { downloadText } from '../../shared/files'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { useToolState } from '../../shared/toolState'
@@ -89,7 +88,6 @@ export default function UrlPage() {
           <div className="pane-header">
             <h2>Output</h2>
             <CopyButton text={output} />
-            <OpenInMenu text={output} />
             <button
               type="button"
               disabled={!output}

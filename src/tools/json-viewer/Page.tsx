@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { CopyButton } from '../../shared/CopyButton'
 import { Editor } from '../../shared/Editor'
 import { ErrorMessage } from '../../shared/ErrorMessage'
-import { OpenInMenu } from '../../shared/OpenInMenu'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { useToolState } from '../../shared/toolState'
 import { useDebounced } from '../../shared/useDebounced'
@@ -200,7 +199,6 @@ function TreePane({ source, tree }: { source: string; tree: Tree }) {
       <div className="pane-header">
         <CopyButton label="Copy path" text={path} />
         <CopyButton label="Copy value" text={() => valueText(node)} />
-        <OpenInMenu label="Open value in" text={() => valueText(node)} />
       </div>
       <code className="tree-path" title={path}>
         {path || 'Whole document'}

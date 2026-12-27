@@ -28,4 +28,4 @@ npm run dev
 ## Adding a tool
 
 Create `src/tools/<tool-id>/` with its logic, tests and page, then add it to `src/tools/registry.ts`.
-The sidebar, search, routes and "Open in..." menus are built from that list.
+The sidebar, search and routes are built from that list.

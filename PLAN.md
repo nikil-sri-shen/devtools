@@ -111,7 +111,7 @@ Finish, test and commit each step before starting the next.
 - [x] 6. JWT decoder
 - [x] 7. Base64, URL, Timestamp, UUID
 - [x] 8. JSON viewer
-- [x] 9. "Open in..." button: optional, copies an output into another tool
+- [x] 9. "Open in..." button: optional, copies an output into another tool (built, then removed as not needed)
 - [x] 10. Large files: move heavy parsing to a Web Worker, test with 5 MB
 - [ ] 11. Use it daily for a week, fix what annoys
 - [x] 12. Theme switcher at the bottom of the sidebar: System (default), Light, Dark. The choice is remembered
