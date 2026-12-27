@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { CopyButton } from '../../shared/CopyButton'
 import { Editor } from '../../shared/Editor'
 import { ErrorMessage } from '../../shared/ErrorMessage'
@@ -8,7 +8,8 @@ import { indents, readPreferences, savePreferences, type Indent } from '../../sh
 import { useToolState } from '../../shared/toolState'
 import { formatJson, type FormatOptions, type FormatResult } from './logic'
 
-type Run = { input: string; options: FormatOptions; result: FormatResult }
+/** `text` is what the editor had after the run. The result is about that text only. */
+type Run = { text: string; result: FormatResult }
 
 const SAMPLE =
   '{"id":12345678901234567890,"name":"Alice","active":true,"tags":["admin","beta"],"address":{"city":"CyberSpaces","pin":"0123456"}}'
@@ -16,38 +17,25 @@ const SAMPLE =
 const indentLabels: Record<Indent, string> = { 2: '2 spaces', 4: '4 spaces', tab: 'Tab' }
 
 export default function JsonFormatterPage() {
-  const [input, setInput] = useToolState('json-formatter:input', '')
+  const [text, setText] = useToolState('json-formatter:text', '')
   const [run, setRun] = useToolState<Run | null>('json-formatter:run', null)
   const [sortKeys, setSortKeys] = useToolState('json-formatter:sort-keys', false)
   const [indent, setIndent] = useState(() => readPreferences().indent)
   const [fileError, setFileError] = useState('')
 
-  const result = run?.result
-  const output = result?.ok ? result.output : ''
-  const inputChanged = run !== null && run.input !== input
-  const optionsChanged =
-    run !== null &&
-    (run.options.sortKeys !== sortKeys ||
-      (run.options.indent !== 'none' && run.options.indent !== indent))
-
-  const marker = useMemo(
-    () => (result && !result.ok && !inputChanged ? result : undefined),
-    [result, inputChanged],
-  )
+  const result = run?.text === text ? run.result : undefined
 
   function start(options: FormatOptions) {
+    const result = formatJson(text, options)
+    const next = result.ok ? result.output : text
     setFileError('')
-    setRun({ input, options, result: formatJson(input, options) })
+    setText(next)
+    setRun({ text: next, result })
   }
 
-  function replaceInput(text: string) {
+  function replaceText(next: string) {
     setFileError('')
-    setInput(text)
-  }
-
-  function clear() {
-    replaceInput('')
-    setRun(null)
+    setText(next)
   }
 
   return (
@@ -87,15 +75,23 @@ export default function JsonFormatterPage() {
         </label>
         <OpenFileButton
           accept=".json,.txt,application/json,text/*"
-          onOpen={replaceInput}
+          onOpen={replaceText}
           onError={setFileError}
         />
-        <button type="button" onClick={() => replaceInput(SAMPLE)}>
+        <button type="button" onClick={() => replaceText(SAMPLE)}>
           Load sample
         </button>
-        <button type="button" onClick={clear}>
+        <button type="button" onClick={() => replaceText('')}>
           Clear
         </button>
+        <button
+          type="button"
+          disabled={!text}
+          onClick={() => downloadText('formatted.json', text, 'application/json')}
+        >
+          Download
+        </button>
+        <CopyButton text={text} />
       </div>
 
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
@@ -111,37 +107,15 @@ export default function JsonFormatterPage() {
         </ErrorMessage>
       )}
 
-      <div className="panes">
-        <section aria-label="Input">
-          <div className="pane-header">
-            <h2>Input</h2>
-          </div>
-          <Editor
-            label="JSON input"
-            language="json"
-            value={input}
-            onChange={setInput}
-            marker={marker}
-          />
-        </section>
-        <section aria-label="Output">
-          <div className="pane-header">
-            <h2>Output</h2>
-            <CopyButton text={output} />
-            <button
-              type="button"
-              disabled={!output}
-              onClick={() => downloadText('formatted.json', output, 'application/json')}
-            >
-              Download
-            </button>
-            {(inputChanged || optionsChanged) && (
-              <span role="status">Input or options changed since the last run</span>
-            )}
-          </div>
-          <Editor label="JSON output" language="json" value={output} readOnly />
-        </section>
-      </div>
+      <section aria-label="JSON">
+        <Editor
+          label="JSON"
+          language="json"
+          value={text}
+          onChange={setText}
+          marker={result && !result.ok ? result : undefined}
+        />
+      </section>
     </>
   )
 }

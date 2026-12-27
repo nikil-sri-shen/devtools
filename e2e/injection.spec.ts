@@ -25,7 +25,7 @@ const tools: Record<string, (page: Page) => Promise<void>> = {
   '/json-formatter': async (page) => {
     await openFile(page, HOSTILE_JSON)
     await button(page, 'Format').click()
-    await expect(region(page, 'Output')).toContainText('onerror=alert(1)')
+    await expect(region(page, 'JSON')).toContainText('onerror=alert(1)')
     // Error messages can contain input too.
     await openFile(page, `{"a":1,${HOSTILE}`)
     await button(page, 'Format').click()

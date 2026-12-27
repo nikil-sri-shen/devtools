@@ -64,6 +64,10 @@ describe('output', () => {
     expect(formatJson(' \n\t', minify)).toEqual({ ok: true, output: '' })
   })
 
+  test('keeps Windows line endings', () => {
+    expect(output('[\r\n1]', { indent: 2 })).toBe('[\r\n  1\r\n]')
+  })
+
   test('ignores a byte order mark', () => {
     expect(output('\uFEFF{"a":1}')).toBe('{"a":1}')
   })
@@ -74,7 +78,13 @@ describe('duplicate keys', () => {
     expect(formatJson('{"a":1,\n"a":2,\n"a":2}', minify)).toEqual({
       ok: true,
       output: '{"a":1,"a":2,"a":2}',
-      duplicate: { key: 'a', line: 2 },
+      duplicate: { key: 'a', line: 1 },
+    })
+  })
+
+  test('the line is the one in the output', () => {
+    expect(formatJson('{"a":1,"a":2}', { indent: 2, sortKeys: false })).toMatchObject({
+      duplicate: { key: 'a', line: 3 },
     })
   })
 

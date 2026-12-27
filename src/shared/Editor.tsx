@@ -54,8 +54,13 @@ export function Editor({
     const wrap = hasLongLine(value)
     editor.updateOptions({ matchBrackets: matchBrackets(value) })
     if (!wrap) editor.updateOptions({ wordWrap: 'off' })
-    setModelText(model, value, !readOnly)
+    const replaced = setModelText(model, value, !readOnly)
     if (wrap) editor.updateOptions({ wordWrap: 'on' })
+    if (replaced) {
+      // Otherwise the cursor and the view can end up anywhere in the new text.
+      editor.setPosition({ lineNumber: 1, column: 1 })
+      editor.setScrollPosition({ scrollTop: 0, scrollLeft: 0 })
+    }
   }, [value, label, language, readOnly])
 
   useEffect(() => {

@@ -70,7 +70,7 @@ test('options change the result and are remembered', async ({ page }) => {
 
 test('the options work when another editor was opened first', async ({ page }) => {
   await page.goto('/json-formatter')
-  await expect(page.locator('.monaco-editor[role=code]')).toHaveCount(2)
+  await expect(page.locator('.monaco-editor[role=code]')).toHaveCount(1)
   await page.getByRole('link', { name: 'Text compare' }).click()
   await page.getByLabel('Ignore case').check()
   await compare(page, 'ABC', 'abc')

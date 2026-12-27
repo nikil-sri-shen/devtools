@@ -53,6 +53,7 @@ Adding a tool = one new folder + one line in `registry.ts`. The sidebar, search 
 ## Tools
 
 ### 1. JSON formatter `/json-formatter`
+- One editor: Format and Minify replace its text, and undo brings the old text back
 - Format (2 spaces, 4 spaces, tab), minify, sort keys
 - Invalid JSON: show line and column
 - Done when: `{"id":12345678901234567890}` keeps every digit; a missing comma reports the right line
