@@ -108,12 +108,13 @@ Finish, test and commit each step before starting the next.
 - [x] 3. Shared editor and buttons, then JSON formatter (this sets the pattern)
 - [x] 4. Text compare
 - [x] 5. JSON compare
-- [ ] 6. JWT decoder
+- [x] 6. JWT decoder
 - [ ] 7. Base64, URL, Timestamp, UUID
 - [ ] 8. JSON viewer
 - [ ] 9. "Open in..." button: optional, copies an output into another tool
 - [ ] 10. Large files: move heavy parsing to a Web Worker, test with 5 MB
 - [ ] 11. Use it daily for a week, fix what annoys
+- [ ] 12. Theme switcher at the bottom of the sidebar: System (default), Light, Dark. The choice is remembered
 
 ## Phase 1 is finished when
 

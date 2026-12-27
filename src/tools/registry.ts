@@ -70,7 +70,7 @@ export const tools: Tool[] = [
     path: '/jwt-decoder',
     category: 'Security',
     keywords: ['decode jwt', 'json web token', 'bearer', 'verify signature'],
-    page: NotBuilt,
+    page: lazy(() => import('./jwt-decoder/Page')),
   },
   {
     id: 'timestamp',

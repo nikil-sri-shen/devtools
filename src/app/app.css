@@ -193,6 +193,53 @@ main h1 {
   border-color: light-dark(#8a5a00, #ffca66);
 }
 
+.message.signature-valid {
+  border-color: light-dark(#1b6e2d, #7fd992);
+}
+
+.message.signature-invalid {
+  border-color: light-dark(#b00020, #ff8a80);
+}
+
+.field {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.field :is(input, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  font: 0.85rem monospace;
+}
+
+.jwt-decoder h2 {
+  font-size: 1rem;
+}
+
+.jwt-decoder pre {
+  max-height: 50vh;
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid GrayText;
+}
+
+.table-scroll {
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+:is(th, td) {
+  padding: 4px 12px 4px 0;
+  text-align: left;
+}
+
 @media (max-width: 1000px) {
   .panes {
     grid-template-columns: minmax(0, 1fr);
