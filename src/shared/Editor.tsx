@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
-import { editorOptions, monaco, setModelText } from './monaco'
+import { hasLongLine, matchBrackets } from './longLine'
+import { editorOptions, keepLongLinesCut, monaco, setModelText } from './monaco'
 
 export type EditorMarker = { message: string; line: number; column: number }
 
@@ -33,6 +34,7 @@ export function Editor({
       readOnly,
       ariaLabel: label,
     })
+    keepLongLinesCut(editor)
     editor.onDidChangeModelContent(() => handleChange(model.getValue()))
     editorRef.current = editor
     return () => {
@@ -43,8 +45,17 @@ export function Editor({
   }, [label, language, readOnly])
 
   useEffect(() => {
-    const model = editorRef.current?.getModel()
-    if (model) setModelText(model, value)
+    const editor = editorRef.current
+    const model = editor?.getModel()
+    if (!editor || !model) return
+    // Monaco draws only the start of a very long line, such as minified JSON, unless it is wrapped.
+    // Other text is not wrapped, because that is slow when there are many lines.
+    // For the same reason, wrapping is never on while text with many lines is in the editor.
+    const wrap = hasLongLine(value)
+    editor.updateOptions({ matchBrackets: matchBrackets(value) })
+    if (!wrap) editor.updateOptions({ wordWrap: 'off' })
+    setModelText(model, value, !readOnly)
+    if (wrap) editor.updateOptions({ wordWrap: 'on' })
   }, [value, label, language, readOnly])
 
   useEffect(() => {

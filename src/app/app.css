@@ -165,6 +165,24 @@ main h1 {
   border: 1px solid GrayText;
 }
 
+/* Replaces Monaco's "Show more" link, which keepLongLinesCut() turns off. */
+.editor .view-line .mtkoverflow {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0;
+  text-decoration: none;
+  vertical-align: top;
+  pointer-events: none;
+}
+
+.editor .mtkoverflow::after {
+  content: ' … the rest of this line is too long to show';
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
 .json-compare .editor {
   height: 50vh;
 }

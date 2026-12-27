@@ -2,7 +2,8 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { nearestDifference, type DiffOptions } from './diff'
 import { setDiffSource, type DiffResult } from './diffProvider'
 import { ErrorMessage } from './ErrorMessage'
-import { editorOptions, monaco, setModelText } from './monaco'
+import { matchBrackets } from './longLine'
+import { editorOptions, keepLongLinesCut, monaco, setModelText } from './monaco'
 
 type Props = {
   left: string
@@ -66,6 +67,8 @@ export function DiffEditor({
       enableSplitViewResizing: false,
       renderGutterMenu: false,
     })
+    keepLongLinesCut(editor.getOriginalEditor())
+    keepLongLinesCut(editor.getModifiedEditor())
     // Monaco never disposes a view model that it creates itself, and would keep comparing.
     const viewModel = editor.createViewModel({ original, modified })
     editor.setModel(viewModel)
@@ -101,7 +104,7 @@ export function DiffEditor({
 
   useEffect(() => {
     const model = editorRef.current?.getModel()
-    if (model) setModelText(model.original, left)
+    if (model) setModelText(model.original, left, !readOnly)
   }, [left, leftLabel, rightLabel, language, readOnly])
 
   useEffect(() => {
@@ -109,8 +112,13 @@ export function DiffEditor({
     const model = editor?.getModel()
     if (!editor || !model) return
     // "Next difference" starts from the cursor, so start new text at the top.
-    if (setModelText(model.modified, right)) editor.setPosition({ lineNumber: 1, column: 1 })
+    if (setModelText(model.modified, right, !readOnly))
+      editor.setPosition({ lineNumber: 1, column: 1 })
   }, [right, leftLabel, rightLabel, language, readOnly])
+
+  useEffect(() => {
+    editorRef.current?.updateOptions({ matchBrackets: matchBrackets(left, right) })
+  }, [left, right, leftLabel, rightLabel, language, readOnly])
 
   const differences = result?.ok ? result.differences : []
 

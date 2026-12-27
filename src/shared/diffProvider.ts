@@ -7,6 +7,7 @@ import {
 import type { Diff, DiffOptions } from './diff'
 import type { DiffRequest } from './diff.worker'
 import DiffWorker from './diff.worker?worker'
+import { latestWorker } from './latestWorker'
 
 // Monaco can only ignore whitespace at the ends of a line, and cannot ignore case. This replaces
 // how it finds differences, while Monaco still draws them.
@@ -28,32 +29,7 @@ export function setDiffSource(rightModel: editor.ITextModel, source: Source): vo
   changed.fire()
 }
 
-let worker: Worker | undefined
-let cancelRunning: (() => void) | undefined
-
-/** Gives undefined when a newer comparison replaces this one. */
-function runWorker(request: DiffRequest): Promise<DiffResult | undefined> {
-  cancelRunning?.()
-  const current = (worker ??= new DiffWorker())
-  return new Promise((resolve) => {
-    const finish = (result: DiffResult | undefined, reusable: boolean) => {
-      cancelRunning = undefined
-      if (!reusable) {
-        current.terminate()
-        worker = undefined
-      }
-      resolve(result)
-    }
-    cancelRunning = () => finish(undefined, false)
-    current.onmessage = ({ data }: MessageEvent<Diff>) => finish({ ok: true, ...data }, true)
-    current.onerror = (event) => {
-      // The browser would log the message, which could contain tool input.
-      event.preventDefault()
-      finish({ ok: false }, false)
-    }
-    current.postMessage(request)
-  })
-}
+const runWorker = latestWorker<DiffRequest, Diff>(() => new DiffWorker())
 
 async function computeDiff(left: editor.ITextModel, right: editor.ITextModel) {
   const source = sources.get(right)
@@ -61,12 +37,13 @@ async function computeDiff(left: editor.ITextModel, right: editor.ITextModel) {
 
   source.onResult(undefined)
   const versions = [left.getVersionId(), right.getVersionId()]
-  const result = await runWorker({
+  const answer = await runWorker({
     left: left.getLinesContent(),
     right: right.getLinesContent(),
     options: source.options,
   })
-  if (!result || left.isDisposed() || right.isDisposed()) return undefined
+  if (!answer || left.isDisposed() || right.isDisposed()) return undefined
+  const result: DiffResult = answer.ok ? { ok: true, ...answer.data } : answer
 
   // If the text changed meanwhile, a new comparison follows and reports instead.
   if (left.getVersionId() === versions[0] && right.getVersionId() === versions[1]) {

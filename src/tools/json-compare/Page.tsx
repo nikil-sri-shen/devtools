@@ -7,7 +7,8 @@ import { downloadText } from '../../shared/files'
 import { OpenFileButton } from '../../shared/OpenFileButton'
 import { readPreferences, savePreferences } from '../../shared/preferences'
 import { useToolState } from '../../shared/toolState'
-import { compareJson, parseFieldNames, type Side } from './logic'
+import { parseFieldNames, type Side } from './logic'
+import { useComparison } from './useComparison'
 
 const SAMPLE_LEFT = `{
   "requestId": "a-101",
@@ -36,15 +37,19 @@ export default function JsonComparePage() {
   })
   const [fileError, setFileError] = useState('')
 
-  const result = useMemo(
+  const request = useMemo(
     () =>
-      run &&
-      compareJson(run.left, run.right, {
-        ignoreArrayOrder: options.ignoreArrayOrder,
-        ignoredFields: parseFieldNames(options.ignoredFields),
-      }),
+      run && {
+        ...run,
+        options: {
+          ignoreArrayOrder: options.ignoreArrayOrder,
+          ignoredFields: parseFieldNames(options.ignoredFields),
+        },
+      },
     [run, options],
   )
+  const { finished, running } = useComparison(request)
+  const result = finished?.result.ok ? finished.result.data : undefined
   const errors = result && !result.ok ? result.errors : []
   const inputChanged = run !== null && (run.left !== left || run.right !== right)
 
@@ -70,8 +75,8 @@ export default function JsonComparePage() {
   }
 
   const sides: { name: Side; text: string; setText: (text: string) => void; ran?: string }[] = [
-    { name: 'Left', text: left, setText: setLeft, ran: run?.left },
-    { name: 'Right', text: right, setText: setRight, ran: run?.right },
+    { name: 'Left', text: left, setText: setLeft, ran: finished?.request.left },
+    { name: 'Right', text: right, setText: setRight, ran: finished?.request.right },
   ]
 
   return (
@@ -117,6 +122,7 @@ export default function JsonComparePage() {
       </div>
 
       {fileError && <ErrorMessage>{fileError}</ErrorMessage>}
+      {finished?.result.ok === false && <ErrorMessage>Could not compare these texts.</ErrorMessage>}
       {errors.map(({ side, line, column, message }) => (
         <ErrorMessage key={side}>
           {side} side, line {line}, column {column}: {message}
@@ -163,13 +169,14 @@ export default function JsonComparePage() {
         ))}
       </div>
 
-      {result && (
+      {run && (
         <section aria-label="Differences">
           <div className="pane-header">
             <h2>Differences</h2>
+            {running && <span role="status">Reading the JSON...</span>}
             {inputChanged && <span role="status">Input changed since the last run</span>}
           </div>
-          {result.ok && (
+          {result?.ok && (
             <DiffEditor
               left={result.left}
               right={result.right}

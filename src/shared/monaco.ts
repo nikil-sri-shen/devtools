@@ -49,15 +49,29 @@ export const editorOptions = {
   quickSuggestions: false,
   wordBasedSuggestions: 'off',
   unusualLineTerminators: 'off',
+  // It names settings that cannot be changed here.
+  hover: { showLongLineWarning: false },
 } satisfies monaco.editor.IEditorOptions & monaco.editor.IGlobalEditorOptions
 
-/** Returns whether the text was different. */
-export function setModelText(model: monaco.editor.ITextModel, text: string): boolean {
+/**
+ * Monaco draws only the start of a very long line, until a click near the place where it is cut.
+ * Then it draws the whole line, which freezes the tab when minified JSON has megabytes.
+ */
+export function keepLongLinesCut(editor: monaco.editor.ICodeEditor): void {
+  editor.getContribution('editor.contrib.longLinesHelper')?.dispose()
+}
+
+/** Returns whether the text was different. Large text is much faster when it cannot be undone. */
+export function setModelText(
+  model: monaco.editor.ITextModel,
+  text: string,
+  canUndo: boolean,
+): boolean {
   if (model.getValue() === text) return false
   const lineEnding = text.includes('\r\n') ? '\r\n' : '\n'
   // An edit would convert the new text to the line endings of the old text.
   const newLineEnding = text.includes('\n') && model.getEOL() !== lineEnding
-  if (model.getValueLength() === 0 || newLineEnding) {
+  if (!canUndo || model.getValueLength() === 0 || newLineEnding) {
     model.setValue(text)
   } else {
     // Unlike setValue, this can be undone.

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { expectNoFreeze, recordPauses } from './pauses'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const tree = (page: Page) => page.getByRole('tree')
@@ -106,13 +107,7 @@ for (const [name, content, lastRow] of [
 ] as const) {
   test(`5 MB of ${name} opens, expands and scrolls without freezing`, async ({ page }) => {
     expect(content.length).toBeGreaterThan(5_000_000)
-    await page.evaluate(() => {
-      const times: number[] = []
-      Object.assign(window, { times })
-      new PerformanceObserver((list) => {
-        times.push(...list.getEntries().map(({ duration }) => duration))
-      }).observe({ entryTypes: ['longtask'] })
-    })
+    await recordPauses(page)
     await openFile(page, content)
     await expect(rows(page).first()).toContainText('items ]', { timeout: 10_000 })
     await button(page, 'Expand all').click()
@@ -127,11 +122,7 @@ for (const [name, content, lastRow] of [
     await expect(selected(page)).toBeInViewport()
     expect(await rows(page).count()).toBeLessThan(100)
 
-    const longest = await page.evaluate(() =>
-      Math.max(0, ...(window as unknown as { times: number[] }).times),
-    )
-    console.log(`Longest pause with 5 MB of ${name}: ${Math.round(longest)} ms`)
-    expect(longest).toBeLessThan(2000)
+    await expectNoFreeze(page, `viewer, ${name}`)
   })
 }
 
