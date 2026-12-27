@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 
-type Props = { text: string; label?: string }
+type Props = {
+  /** A function is only called when copying, for text that is slow to make. */
+  text: string | (() => string)
+  label?: string
+}
 
 export function CopyButton({ text, label = 'Copy' }: Props) {
   const [message, setMessage] = useState('')
@@ -13,7 +17,7 @@ export function CopyButton({ text, label = 'Copy' }: Props) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(text)
+      await navigator.clipboard.writeText(typeof text === 'string' ? text : text())
       setMessage('Copied')
     } catch {
       setMessage('Could not copy. Select the text and copy it yourself.')

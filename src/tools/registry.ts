@@ -1,5 +1,4 @@
 import { lazy, type ComponentType } from 'react'
-import { NotBuilt } from '../app/NotBuilt'
 
 export type Tool = {
   id: string
@@ -30,7 +29,7 @@ export const tools: Tool[] = [
     path: '/json-viewer',
     category: 'JSON',
     keywords: ['view json', 'tree', 'explore'],
-    page: NotBuilt,
+    page: lazy(() => import('./json-viewer/Page')),
   },
   {
     id: 'json-compare',

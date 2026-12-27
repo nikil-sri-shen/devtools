@@ -133,7 +133,7 @@ main h1 {
 }
 
 .toolbar :is(button, select, input),
-.pane-header button {
+.pane-header :is(button, input) {
   font: inherit;
 }
 
@@ -230,6 +230,58 @@ textarea.output {
 
 .exact-text {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tree {
+  position: relative;
+  overflow: auto;
+  font: 0.85rem monospace;
+}
+
+.tree-rows {
+  position: absolute;
+  left: 0;
+  width: max-content;
+  min-width: 100%;
+}
+
+.tree-row {
+  box-sizing: border-box;
+  height: 24px;
+  line-height: 24px;
+  white-space: pre;
+  cursor: default;
+}
+
+.tree-row.match {
+  background: light-dark(#fff2a8, #5c4d00);
+}
+
+.tree-row[aria-selected='true'] {
+  background: SelectedItem;
+  color: SelectedItemText;
+}
+
+.tree-arrow {
+  display: inline-block;
+  width: 20px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tree-key {
+  font-weight: bold;
+}
+
+.tree-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tree-path {
   overflow-wrap: anywhere;
 }
 
