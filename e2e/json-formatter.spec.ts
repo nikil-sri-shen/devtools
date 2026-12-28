@@ -64,11 +64,14 @@ for (const [name, lineEnding] of [
 
 test('a long text is shown from its start after Format', async ({ page }) => {
   await openFile(page, JSON.stringify(Array.from({ length: 500 }, (_, id) => `item ${id}`)))
-  await expect(editor(page)).toContainText('item 0')
-  await editor(page).locator('.view-lines').click()
+  const firstItem = editor(page).getByText('"item 0"')
+  await expect(firstItem).toBeInViewport()
+  // Not a click: when Playwright retries one, it scrolls this very long line in a way that stays.
+  await editor(page).getByRole('textbox').first().focus()
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End')
+  await expect(firstItem).not.toBeInViewport()
   await button(page, 'Format').click()
-  await expect(editor(page).getByText('"item 0"')).toBeInViewport()
+  await expect(firstItem).toBeInViewport()
 })
 
 test('wrong JSON is underlined while typing, and cannot be formatted until it is fixed', async ({
