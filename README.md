@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 ![Tools: 10](https://img.shields.io/badge/tools-10-9fa1ff)
 
-[Tools](#tools) · [Quickstart](#quickstart) · [Privacy](#privacy-and-safety) · [Development](#development) · [Plan](PLAN.md) · [Security](SECURITY.md)
+[Tools](#tools) · [Quickstart](#quickstart) · [Privacy](#privacy-and-safety) · [Development](#development)
 
 </div>
 
@@ -86,7 +86,7 @@ npm run build
 npm run preview
 ```
 
-The build is a folder of static files, `dist/`, that any web server can host. Read the [server settings](SECURITY.md#server-settings) first: the site needs HTTPS for verifying tokens, UUIDs and copying.
+The build is a folder of static files, `dist/`, that any web server can host. The site needs HTTPS for verifying tokens, UUIDs and copying.
 
 ### Shortcuts
 
@@ -101,8 +101,6 @@ The build is a folder of static files, `dist/`, that any web server can host. Re
 - **Saved in your browser:** preferences such as the theme, compare options and QR code style, and which tools you used last. Names typed in "ignore fields" are saved as one of these options.
 - **Nothing is loaded from other sites.** Fonts, scripts and the editor are part of the build.
 - **Pasted text is only ever shown as text.** Browser tests put hostile HTML and scripts into the tools.
-
-[SECURITY.md](SECURITY.md) describes the risks, what was checked, and what to do before hosting the site.
 
 ## Development
 
@@ -144,14 +142,7 @@ docs/images/        logo and screenshots
 3. Add it to the browser tests, including `e2e/injection.spec.ts`.
 4. Run `npm run check`.
 
-Keep to the [rules for new code](SECURITY.md#rules-for-new-code): above all, never send, log or store input.
-
-## Documents
-
-| File                       | Contents                                           |
-| -------------------------- | -------------------------------------------------- |
-| [PLAN.md](PLAN.md)         | What each tool must do, what is done, what is next |
-| [SECURITY.md](SECURITY.md) | Risks, checks, and settings for hosting            |
+Above all, never send, log or store input.
 
 ## License
 

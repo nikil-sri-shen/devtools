@@ -11,3 +11,8 @@ playwright-report
 !.env.example
 *.pem
 *.key
+
+# Private documents, kept only on this computer
+/PLAN.md
+/SECURITY.md
+/TEST-REPORT.md
