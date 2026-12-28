@@ -125,6 +125,7 @@ test('an error at the end of the text is underlined, without moving the view of 
 
   // Another tool and back: nobody is typing now, so the error is shown.
   await page.getByRole('link', { name: 'UUID generator' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'UUID generator' })).toBeVisible()
   await page.getByRole('link', { name: 'JSON formatter' }).click()
   await expect(editor(page).locator('.squiggly-error')).toBeInViewport()
 })
