@@ -7,6 +7,7 @@
 ![Node 24.15+](https://img.shields.io/badge/node-%3E%3D24.15-3c873a)
 ![React 19](https://img.shields.io/badge/react-19-149eca)
 ![TypeScript strict](https://img.shields.io/badge/typescript-strict-3178c6)
+[![License: MIT](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 ![Tools: 10](https://img.shields.io/badge/tools-10-9fa1ff)
 
 [Tools](#tools) · [Quickstart](#quickstart) · [Privacy](#privacy-and-safety) · [Development](#development) · [Plan](PLAN.md) · [Security](SECURITY.md)
@@ -151,3 +152,7 @@ Keep to the [rules for new code](SECURITY.md#rules-for-new-code): above all, nev
 | -------------------------- | -------------------------------------------------- |
 | [PLAN.md](PLAN.md)         | What each tool must do, what is done, what is next |
 | [SECURITY.md](SECURITY.md) | Risks, checks, and settings for hosting            |
+
+## License
+
+[MIT](LICENSE) © 2026 Nikil Sri Shen R
