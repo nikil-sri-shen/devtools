@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../shared/Icon'
 import { categories, tools, type Tool } from '../tools/registry'
+import { Logo } from './Logo'
 import { readRecentTools } from './recentTools'
 import { SearchBox } from './SearchBox'
 
@@ -17,6 +18,7 @@ export function Home() {
 
   return (
     <div className="home">
+      <Logo size={56} />
       <h1>What do you want to do?</h1>
       <p className="home-note">Everything runs in your browser. What you paste is never sent.</p>
       <SearchBox ref={search} query={query} onQueryChange={setQuery} hideWhenEmpty />

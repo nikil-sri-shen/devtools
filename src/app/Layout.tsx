@@ -4,6 +4,7 @@ import { Icon } from '../shared/Icon'
 import { readPreferences, savePreferences } from '../shared/preferences'
 import { tools } from '../tools/registry'
 import { isMac, shortcut } from './platform'
+import { Logo } from './Logo'
 import { saveRecentTool } from './recentTools'
 import { Sidebar } from './Sidebar'
 import { ThemeSelect } from './ThemeSelect'
@@ -75,13 +76,15 @@ export function Layout() {
           <Icon name="menu" />
         </button>
         <Link to="/" className="brand">
+          <Logo />
           DevTools
         </Link>
       </div>
       <header className="sidebar">
         <div className="sidebar-top">
           <Link to="/" className="brand" aria-label="DevTools home">
-            DevTools
+            <Logo />
+            <span className="brand-name">DevTools</span>
           </Link>
           <button
             type="button"

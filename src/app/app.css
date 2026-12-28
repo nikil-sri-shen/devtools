@@ -173,9 +173,17 @@ kbd {
 }
 
 .brand {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
   font-size: 1.0625rem;
   font-weight: 700;
   text-decoration: none;
+}
+
+.logo {
+  display: block;
+  flex: none;
 }
 
 /* Stays on the screen next to a long page, so the theme is always at the bottom. */
@@ -455,7 +463,7 @@ main:has(> .fill) {
 }
 
 .home h1 {
-  margin: 0;
+  margin: 12px 0 0;
   font-size: 1.75rem;
 }
 
@@ -541,11 +549,12 @@ main:has(> .fill) {
   }
 
   .collapsed .sidebar-top {
-    justify-content: center;
-    padding: 0;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 0 0;
   }
 
-  .collapsed .sidebar :is(.brand, kbd) {
+  .collapsed .sidebar :is(.brand-name, kbd) {
     display: none;
   }
 

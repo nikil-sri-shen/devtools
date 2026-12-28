@@ -47,6 +47,18 @@ test('home lists every tool, and the ones used last', async ({ page }) => {
   })
 })
 
+test('the logo and the icon of the tab are shown', async ({ page }) => {
+  await page.goto('/')
+  const logo = page.getByRole('main').locator('.logo')
+  await expect(logo).toBeVisible()
+  expect(await logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  for (const icon of await page.locator('link[rel*=icon]').all()) {
+    const response = await page.request.get((await icon.getAttribute('href')) ?? '')
+    // A missing file would be answered with the page itself.
+    expect(response.headers()['content-type']).toMatch(/^image\//)
+  }
+})
+
 test('home finds a tool by typing at once', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('combobox', { name: 'Search tools' })).toBeFocused()

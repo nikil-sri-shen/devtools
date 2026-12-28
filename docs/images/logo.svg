@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 673 212" width="673" height="212" role="img" aria-label="DevTools">
+  <rect width="673" height="212" rx="28" fill="#1c1a33"/>
+  <svg x="60" y="50" width="112" height="112" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#9fa1ff"/>
+  <g fill="none" stroke="#1f1d47" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 15h-1a7 7 0 0 0-7 7v4a6 6 0 0 1-6 6a6 6 0 0 1 6 6v4a7 7 0 0 0 7 7h1"/>
+    <path d="M24 15h-1a7 7 0 0 0-7 7v4a6 6 0 0 1-6 6a6 6 0 0 1 6 6v4a7 7 0 0 0 7 7h1" transform="matrix(-1 0 0 1 64 0)"/>
+  </g>
+  <path d="M32 21a6.5 6.5 0 0 0-3 12.3L27 43h10l-2-9.7A6.5 6.5 0 0 0 32 21z" fill="#1f1d47"/>
+  </svg>
+  <g transform="translate(216 39)" fill="none" stroke="#f1edf4" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 34V100M0 78a22 22 0 1 0 44 0a22 22 0 1 0-44 0" transform="translate(0)"/>
+    <path d="M0 78H44A22 22 0 1 0 37.6 93.6" transform="translate(64)"/>
+    <path d="M0 56 18 100 36 56" transform="translate(123)"/>
+    <path d="M12 40V88a12 12 0 0 0 12 12h3M0 56H26" transform="translate(173)"/>
+    <path d="M0 78a22 22 0 1 0 44 0a22 22 0 1 0-44 0" transform="translate(219)"/>
+    <path d="M0 78a22 22 0 1 0 44 0a22 22 0 1 0-44 0" transform="translate(283)"/>
+    <path d="M0 34V100" transform="translate(347)"/>
+    <path d="M29 62C26 58 21 56 15 56C6 56 1 60 1 67C1 81 30 74 30 88C30 96 24 100 15 100C8 100 3 98 0 93" transform="translate(367)"/>
+  </g>
+</svg>
