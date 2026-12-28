@@ -130,6 +130,7 @@ src/
   tools/
     registry.ts     the list of all tools
     json-viewer/    one folder for each tool: logic, tests and page
+deploy/             security headers, and the AWS template for S3 and CloudFront
 e2e/                browser tests
 public/             icons
 docs/images/        logo and screenshots
