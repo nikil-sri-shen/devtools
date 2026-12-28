@@ -1,5 +1,8 @@
 import { expect, type Page } from '@playwright/test'
 
+// GitHub's machines are up to four times slower than the Mac these limits were chosen on.
+const slowness = process.env.CI ? 3 : 1
+
 /** Starts recording how long the page's own thread is blocked. Call it after opening the page. */
 export async function recordPauses(page: Page) {
   await page.evaluate(() => {
@@ -19,5 +22,5 @@ export async function expectNoFreeze(page: Page, action: string, limit = 1000) {
     Math.max(0, ...(window as unknown as { pauses: number[] }).pauses.splice(0)),
   )
   console.log(`Longest pause, ${action}: ${Math.round(longest)} ms`)
-  expect(longest, action).toBeLessThan(limit)
+  expect(longest, action).toBeLessThan(limit * slowness)
 }
