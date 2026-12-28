@@ -1037,6 +1037,97 @@ main:has(> .fill) {
   white-space: nowrap;
 }
 
+/* The text gets the space that the options leave. */
+.qr-content > .marked {
+  min-height: 80px;
+}
+
+.qr-content > .marked > textarea {
+  border-radius: 0;
+}
+
+.qr-options {
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: end;
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+}
+
+.qr-options label {
+  display: grid;
+  gap: 4px;
+}
+
+.qr-options input[type='color'] {
+  width: 100%;
+  height: 34px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.qr-options input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.qr-options input[type='range'] {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--focus);
+}
+
+.qr-options .qr-check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+}
+
+.qr-presets,
+.qr-logo {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.layout .qr-presets [aria-pressed='true'] {
+  background: var(--selected);
+}
+
+.qr-preview {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  padding: 16px;
+}
+
+.qr-preview img {
+  width: min(100%, 440px);
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* Always light, because the code cannot be read on the dark theme. */
+.qr-preview .see-through {
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(#e4e4ea 0 25%, #fff 0 50%) 0 0 / 20px 20px;
+}
+
+.qr-warnings {
+  padding: 0 12px;
+}
+
 table {
   border-collapse: collapse;
 }
@@ -1075,6 +1166,23 @@ table {
 
   .multi > .panel:not(.parameters) {
     height: 70dvh;
+  }
+
+  .multi .panel.qr-content {
+    height: auto;
+  }
+
+  .qr-content > .marked {
+    flex: none;
+    height: 120px;
+  }
+
+  .multi .panel:has(> .qr-preview) {
+    height: auto;
+  }
+
+  .qr-preview img {
+    height: auto;
   }
 
   .parameters {

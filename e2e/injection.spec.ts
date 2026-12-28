@@ -58,6 +58,20 @@ const tools: Record<string, (page: Page) => Promise<void>> = {
     await field(page, 'Text or URL').fill(`https://example.com/?q=${encodeURIComponent(HOSTILE)}`)
     await expect(page.getByRole('cell', { name: HOSTILE })).toBeVisible()
   },
+  '/qr-code': async (page) => {
+    await field(page, 'Text or link').fill(HOSTILE)
+    await expect(page.getByRole('img', { name: 'QR code of the text' })).toBeVisible()
+    await openFile(page, HOSTILE)
+    await expect(page.locator('.message[role=alert]')).toContainText('onerror=alert(4)')
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'logo.svg',
+      mimeType: 'image/svg+xml',
+      buffer: Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" onload="alert(5)"><script>alert(6)</script></svg>',
+      ),
+    })
+    await expect(button(page, 'Remove logo')).toBeVisible()
+  },
   '/jwt-decoder': async (page) => {
     const token = `${encode({ alg: HOSTILE })}.${encode({ name: HOSTILE, exp: HOSTILE })}.a`
     await field(page, 'Token').fill(token)

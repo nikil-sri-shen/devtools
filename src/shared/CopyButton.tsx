@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Icon } from './Icon'
 
-type Props = {
+type Content =
   /** A function is only called when copying, for text that is slow to make. */
-  text: string | (() => string)
+  | { text: string | (() => string); image?: undefined }
+  /** Makes a PNG. Undefined while there is nothing to copy. */
+  | { text?: undefined; image: (() => Promise<Blob>) | undefined }
+
+type Props = Content & {
   label?: string
   className?: string
 }
 
-export function CopyButton({ text, label = 'Copy', className }: Props) {
+export function CopyButton({ text, image, label = 'Copy', className }: Props) {
   const [state, setState] = useState<'ready' | 'copied' | 'failed'>('ready')
 
   useEffect(() => {
@@ -19,7 +23,12 @@ export function CopyButton({ text, label = 'Copy', className }: Props) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(typeof text === 'string' ? text : text())
+      if (image) {
+        // Safari only allows this when the image is still being made, and not after waiting for it.
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': image() })])
+      } else if (text) {
+        await navigator.clipboard.writeText(typeof text === 'string' ? text : text())
+      }
       setState('copied')
     } catch {
       setState('failed')
@@ -32,7 +41,7 @@ export function CopyButton({ text, label = 'Copy', className }: Props) {
       <button
         type="button"
         className={className}
-        disabled={!text}
+        disabled={!text && !image}
         aria-live="polite"
         onClick={() => void copy()}
       >
@@ -40,7 +49,9 @@ export function CopyButton({ text, label = 'Copy', className }: Props) {
         {copied ? 'Copied' : label}
       </button>
       {state === 'failed' && (
-        <span role="status">Could not copy. Select the text and copy it yourself.</span>
+        <span role="status">
+          Could not copy. {image ? 'Download it instead.' : 'Select the text and copy it yourself.'}
+        </span>
       )}
     </>
   )

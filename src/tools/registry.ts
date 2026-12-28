@@ -80,6 +80,16 @@ export const tools: Tool[] = [
     page: lazy(() => import('./url/Page')),
   },
   {
+    id: 'qr-code',
+    name: 'QR code generator',
+    path: '/qr-code',
+    category: 'Encoding',
+    icon: 'qr',
+    description: 'Make a QR code with your own style and logo',
+    keywords: ['generate qr', 'qrcode', 'barcode', 'logo'],
+    page: lazy(() => import('./qr-code/Page')),
+  },
+  {
     id: 'jwt-decoder',
     name: 'JWT decoder',
     path: '/jwt-decoder',

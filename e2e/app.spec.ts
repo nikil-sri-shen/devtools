@@ -7,6 +7,7 @@ const pages = [
   ['/text-compare', 'Text compare'],
   ['/base64', 'Base64'],
   ['/url', 'URL encode/decode'],
+  ['/qr-code', 'QR code generator'],
   ['/jwt-decoder', 'JWT decoder'],
   ['/timestamp', 'Timestamp converter'],
   ['/uuid', 'UUID generator'],
@@ -168,7 +169,7 @@ test('the editor is loaded only by tools that use it', async ({ page }) => {
         .filter(({ name }) => name.endsWith('.js'))
         .reduce((sum, entry) => sum + (entry as PerformanceResourceTiming).decodedBodySize, 0),
     )
-  for (const path of ['/base64', '/url', '/jwt-decoder', '/timestamp', '/uuid']) {
+  for (const path of ['/base64', '/url', '/qr-code', '/jwt-decoder', '/timestamp', '/uuid']) {
     await page.goto(path, { waitUntil: 'networkidle' })
     expect(await scriptBytes(), path).toBeGreaterThan(0)
     expect(await scriptBytes(), path).toBeLessThan(1_000_000)

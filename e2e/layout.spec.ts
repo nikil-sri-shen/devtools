@@ -28,6 +28,7 @@ test('every tool but the token decoder fits in the window', async ({ page }) => 
     '/text-compare',
     '/base64',
     '/url',
+    '/qr-code',
     '/timestamp',
     '/uuid',
   ]) {

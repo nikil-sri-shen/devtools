@@ -14,6 +14,16 @@ const defaults = {
   ignoredFields: '',
   theme: 'system',
   sidebarCollapsed: false,
+  qr: {
+    dots: 'square',
+    corners: 'square',
+    foreground: '#000000',
+    background: '#ffffff',
+    transparent: false,
+    margin: 4,
+    level: 'M',
+    size: 1024,
+  },
 }
 
 test('saves and reads preferences', () => {
@@ -32,6 +42,8 @@ test.each([
   '{"ignoreCase":"true"}',
   '{"ignoredFields":7}',
   '{"theme":"blue"}',
+  '{"qr":7}',
+  '{"qr":{"dots":"star","foreground":"red\\"/><script>","margin":-1,"level":"X","size":9}}',
 ])('uses defaults for the saved value %j', (saved) => {
   localStorage.setItem(PREFERENCES_KEY, saved)
   expect(readPreferences()).toEqual(defaults)

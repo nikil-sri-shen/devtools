@@ -8,7 +8,7 @@ Phase 1 is the working website only, running locally. Function first, plain styl
 1. Every tool works alone. No tool needs another tool to be used first.
 2. Everything runs in the browser. Tool input is never sent over the network.
 3. Tool input is kept in memory only: it survives switching tools and is gone after a refresh. It is never written to localStorage, the URL or logs.
-4. localStorage holds only preferences (indent size, compare options, recently used tools, theme, sidebar).
+4. localStorage holds only preferences (indent size, compare options, QR code style, recently used tools, theme, sidebar).
 5. No third-party scripts, fonts or CDNs at runtime. Bundle everything locally, including Monaco and its workers.
 6. Tool logic is plain TypeScript functions with unit tests. Pages only call them.
 
@@ -100,6 +100,13 @@ Adding a tool = one new folder + one line in `registry.ts`. The sidebar, search 
 
 ### 10. JSON minify
 - Part of JSON formatter; also listed in search as "JSON minify"
+
+### 11. QR code generator `/qr-code`
+- Added after phase 1. Text or link to a QR code, updated while typing
+- Style: shape of the dots and corner markers, colours, transparent background, margin, logo, presets. The style is remembered, but the text and the logo are not
+- Download as PNG or SVG, copy as an image
+- Warns when a style is hard to scan. A logo always uses the strongest error correction
+- Done when: every combination of shapes, with and without a logo, is read back by a QR reader
 
 ## Build order
 
