@@ -15,8 +15,9 @@ const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><re
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
 
 test.beforeEach(async ({ page }) => {
+  // Runs before the page. The security headers block a script tag that is added later.
+  await page.addInitScript({ path: readerPath })
   await page.goto('/qr-code')
-  await page.addScriptTag({ path: readerPath })
 })
 
 /** The preview is the SVG, and the PNG is drawn from the same shapes. */

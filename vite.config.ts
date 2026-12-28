@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
+import { securityHeaders } from './deploy/headers.ts'
 
 export default defineConfig({
   plugins: [react()],
@@ -10,6 +11,7 @@ export default defineConfig({
     // follow only the system, and not the theme chosen on the page.
     cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
   },
+  preview: { headers: securityHeaders },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
