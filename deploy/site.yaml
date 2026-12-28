@@ -1,0 +1,247 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: DevTools website - a private S3 bucket behind CloudFront, and access for GitHub to publish
+
+# Create this stack in us-east-1, because CloudFront takes certificates only from there.
+# An AWS account can have GitHubIdentity only once. If it already exists, creating the stack fails.
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: ''
+    Description: The site's own domain, such as example.com. Empty for the free cloudfront.net address
+  CertificateArn:
+    Type: String
+    Default: ''
+    Description: The ACM certificate for the domain, in us-east-1. Empty when there is no domain
+    AllowedPattern: '^$|^arn:aws:acm:us-east-1:\d{12}:certificate/.+$'
+  GitHubSubject:
+    Type: String
+    # GitHub adds the ids of the owner and the repository, so nobody can take over an old name.
+    # To see the first part: gh api repos/OWNER/REPO/actions/oidc/customization/sub
+    Default: repo:nikil-sri-shen@97607577/devtools@1514633651:ref:refs/heads/main
+    Description: The only repository and branch that may publish
+    AllowedPattern: '^repo:[^*?]+:ref:refs/heads/[^*?]+$'
+
+Rules:
+  DomainNeedsCertificate:
+    Assertions:
+      - Assert: !Or
+          - !And [!Equals [!Ref DomainName, ''], !Equals [!Ref CertificateArn, '']]
+          - !Not [!Or [!Equals [!Ref DomainName, ''], !Equals [!Ref CertificateArn, '']]]
+        AssertDescription: Give both DomainName and CertificateArn, or neither
+
+Conditions:
+  HasDomain: !Not [!Equals [!Ref DomainName, '']]
+
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    # Deleting the stack keeps the files.
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteReplacedVersions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 90
+          - Id: DeleteUnfinishedUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          # It may not list files, so S3 answers 403 for a missing one. See CustomErrorResponses.
+          - Sid: OnlyThisDistributionReads
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${Bucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+          - Sid: OnlyHttps
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt Bucket.Arn
+              - !Sub '${Bucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+  OriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-bucket'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  PageAddresses:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub '${AWS::StackName}-page-addresses'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Opens index.html for pages such as /json-viewer
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        // Every file has a dot in its address, and no page has one.
+        function handler(event) {
+          var request = event.request
+          if (!request.uri.includes('.')) request.uri = '/index.html'
+          return request
+        }
+
+  Headers:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-security-headers'
+        # The same as in headers.ts. A test compares them.
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            Override: true
+            ContentSecurityPolicy: >-
+              default-src 'none';
+              script-src 'self' 'sha256-58qIQXnQ0uHYpCn8lwgU9wLCygx+a7f5W5DPKBUwg1Q=';
+              style-src 'self' 'unsafe-inline';
+              img-src 'self' data:;
+              font-src 'self' data:;
+              connect-src 'none';
+              worker-src 'self';
+              base-uri 'none';
+              form-action 'none';
+              frame-ancestors 'none'
+          StrictTransportSecurity:
+            Override: true
+            AccessControlMaxAgeSec: 86400
+          ContentTypeOptions:
+            Override: true
+          ReferrerPolicy:
+            Override: true
+            ReferrerPolicy: no-referrer
+        CustomHeadersConfig:
+          Items:
+            - Header: Permissions-Policy
+              Value: camera=(), microphone=(), geolocation=()
+              Override: true
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Ref AWS::StackName
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        Aliases: !If [HasDomain, [!Ref DomainName], !Ref AWS::NoValue]
+        # On the cloudfront.net address, AWS also allows TLS versions older than 1.2.
+        ViewerCertificate: !If
+          - HasDomain
+          - AcmCertificateArn: !Ref CertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: bucket
+            DomainName: !GetAtt Bucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: bucket
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          # AWS's own "CachingOptimized". Query strings and cookies never reach the bucket.
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: !Ref Headers
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt PageAddresses.FunctionMetadata.FunctionARN
+        CustomErrorResponses:
+          # A missing file gets a real 404, with the site's own "not found" page.
+          - ErrorCode: 403
+            ResponseCode: 404
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 10
+
+  GitHubIdentity:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  PublishRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Lets GitHub Actions publish the website from the main branch
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Ref GitHubIdentity
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref GitHubSubject
+      Policies:
+        - PolicyName: publish
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # It cannot delete or read files, or change any setting.
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub '${Bucket.Arn}/*'
+              - Effect: Allow
+                Action:
+                  - cloudfront:CreateInvalidation
+                  - cloudfront:GetInvalidation
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+Outputs:
+  SiteAddress:
+    Value: !If
+      - HasDomain
+      - !Sub 'https://${DomainName}'
+      - !Sub 'https://${Distribution.DomainName}'
+  CloudFrontDomain:
+    Description: Point the domain here
+    Value: !GetAtt Distribution.DomainName
+  BucketName:
+    Value: !Ref Bucket
+  DistributionId:
+    Value: !Ref Distribution
+  PublishRoleArn:
+    Value: !GetAtt PublishRole.Arn

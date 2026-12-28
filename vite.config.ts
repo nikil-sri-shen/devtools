@@ -14,6 +14,6 @@ export default defineConfig({
   preview: { headers: securityHeaders },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['{src,deploy}/**/*.test.{ts,tsx}'],
   },
 })
