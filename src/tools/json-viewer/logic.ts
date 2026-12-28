@@ -105,6 +105,22 @@ export function visibleRows(tree: Tree, expanded: Expanded): number[] {
   return rows
 }
 
+function isLastChild(tree: Tree, index: number): boolean {
+  return tree.ends[index] === tree.ends[tree.parents[index] ?? -1]
+}
+
+/**
+ * The depths at which a line passes through the whole row, down to a later sibling of the value or
+ * of something around it. Deepest first.
+ */
+export function guideDepths(tree: Tree, index: number): number[] {
+  const depths: number[] = []
+  for (let at = index; at > 0; at = tree.parents[at] ?? -1) {
+    if (!isLastChild(tree, at)) depths.push(tree.depths[at] ?? 0)
+  }
+  return depths
+}
+
 /** The position of the first number that is not smaller, in an ascending list. */
 export function lowerBound(sorted: number[], value: number): number {
   let low = 0

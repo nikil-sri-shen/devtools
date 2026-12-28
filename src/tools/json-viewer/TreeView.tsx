@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 
 import {
   childCount,
   describeRow,
+  guideDepths,
   includesSorted,
   lowerBound,
   type Expanded,
@@ -10,6 +11,8 @@ import {
 
 /** Must match the height of .tree-row in app.css. */
 const ROW_HEIGHT = 24
+/** The width of one level. Must match the width of .tree-toggle in app.css. */
+const INDENT = 20
 /** Rows drawn above and below the visible part. */
 const EXTRA_ROWS = 10
 /** Browsers limit the height of an element. Above this, scrolling moves faster than the rows. */
@@ -33,6 +36,21 @@ function kindOf(preview: string): string {
   if (preview.startsWith('"')) return 'json-string'
   if (/^[-\d]/.test(preview)) return 'json-number'
   return /^[[{]/.test(preview) ? 'json-size' : 'json-word'
+}
+
+/** The dotted lines that link a row to its parent and siblings. One path, however deep the row is. */
+function Guides({ tree, index }: { tree: Tree; index: number }) {
+  const depth = tree.depths[index] ?? 0
+  if (depth === 0) return null
+  const x = (level: number) => level * INDENT + INDENT / 2 + 0.5
+  const middle = ROW_HEIGHT / 2 + 0.5
+  const through = guideDepths(tree, index).map((level) => `M${x(level)} 0V${ROW_HEIGHT}`)
+  const own = `M${x(depth)} 0V${middle}H${(depth + 1) * INDENT}`
+  return (
+    <svg className="tree-guides" width={(depth + 1) * INDENT} height={ROW_HEIGHT} aria-hidden>
+      <path d={through.join('') + own} />
+    </svg>
+  )
 }
 
 /** Draws only the rows that can be seen, because there can be millions. */
@@ -150,12 +168,13 @@ export function TreeView({ tree, expanded, rows, matches, selection, onSelect, o
               aria-setsize={Math.max(1, childCount(tree.nodes[tree.parents[index] ?? -1]))}
               aria-expanded={hasChildren ? open : undefined}
               aria-selected={index === selection.index}
-              style={{ paddingLeft: depth * 16 }}
+              style={{ paddingLeft: depth * INDENT }}
               onClick={() => onSelect(index)}
               onDoubleClick={() => hasChildren && onToggle(index)}
             >
+              <Guides tree={tree} index={index} />
               <span
-                className="tree-arrow"
+                className={hasChildren ? 'tree-toggle parent' : 'tree-toggle'}
                 aria-hidden
                 onClick={(event) => {
                   if (!hasChildren) return
@@ -165,7 +184,12 @@ export function TreeView({ tree, expanded, rows, matches, selection, onSelect, o
                 }}
                 onDoubleClick={(event) => event.stopPropagation()}
               >
-                {hasChildren && (open ? '▾' : '▸')}
+                {hasChildren && (
+                  <svg width="13" height="13">
+                    <rect x="0.5" y="0.5" width="12" height="12" rx="2" />
+                    <path d={open ? 'M3 6.5h7' : 'M3 6.5h7M6.5 3v7'} />
+                  </svg>
+                )}
               </span>
               {label !== undefined && <span className="tree-key">{label}: </span>}
               <span className={kindOf(preview)}>{preview}</span>

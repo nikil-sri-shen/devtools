@@ -933,6 +933,7 @@ main:has(> .fill) {
 }
 
 .tree-row {
+  position: relative;
   box-sizing: border-box;
   height: 24px;
   line-height: 24px;
@@ -948,11 +949,43 @@ main:has(> .fill) {
   background: var(--selected);
 }
 
-.tree-arrow {
-  display: inline-block;
+/* The dots repeat every 3px, which divides the row height, so they continue across rows. */
+.tree-guides {
+  position: absolute;
+  top: 0;
+  left: 0;
+  fill: none;
+  stroke: var(--control-border);
+  stroke-dasharray: 1 2;
+  pointer-events: none;
+}
+
+.tree-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 20px;
-  text-align: center;
+  height: 24px;
+  margin-right: 4px;
+  vertical-align: top;
+}
+
+.tree-toggle.parent {
   cursor: pointer;
+}
+
+.tree-toggle svg {
+  fill: var(--raised);
+  stroke: var(--control-border);
+}
+
+.tree-toggle path {
+  stroke: var(--text);
+}
+
+.tree-toggle:hover svg {
+  fill: var(--hover);
 }
 
 .tree-key {

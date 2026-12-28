@@ -58,7 +58,7 @@ test('search, then copy the path and the value', async ({ page }) => {
 test('the mouse and the keyboard open, close and select', async ({ page }) => {
   await openFile(page, '{"a":{"b":[1,2]},"c":3}')
   await expect(rows(page)).toHaveCount(6)
-  await rows(page).filter({ hasText: 'a: ' }).locator('.tree-arrow').click()
+  await rows(page).filter({ hasText: 'a: ' }).locator('.tree-toggle').click()
   await expect(rows(page)).toHaveCount(3)
   await expect(selected(page)).toHaveAttribute('aria-expanded', 'false')
 

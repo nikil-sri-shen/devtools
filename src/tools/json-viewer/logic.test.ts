@@ -4,6 +4,7 @@ import {
   describeRow,
   expandAll,
   findMatches,
+  guideDepths,
   nextMatch,
   pathOf,
   readTree,
@@ -81,6 +82,19 @@ describe('open and closed rows', () => {
     const large = read(JSON.stringify(Array.from({ length: 300 }, () => [1])))
     expect(visibleRows(large, startExpanded(large))).toHaveLength(301)
   })
+})
+
+test('lines pass through a row only when a sibling follows further down', () => {
+  expect(tree.nodes.map((_, index) => guideDepths(tree, index))).toEqual([
+    [],
+    [1],
+    [2, 1],
+    [1],
+    [1],
+    [1],
+    [1],
+    [],
+  ])
 })
 
 describe('search', () => {
